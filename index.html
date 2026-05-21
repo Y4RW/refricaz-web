@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REFRICAZ | Servicios de Línea Blanca</title>
+    
+    <link rel="icon" type="image/png" href="img/favicon.png">
+    
+    <meta name="description" content="Servicio técnico especializado Refricaz. Reparación e instalación de línea blanca en refrigeradores, lavadoras y microondas.">
+    <meta name="keywords" content="reparación, refrigeradores, lavadoras, línea blanca, servicio técnico, Refricaz">
+    <meta name="author" content="Claudia Erika Fiesco Rangel">
+    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <img src="img/logo-azul.png" class="brand-logo-img" alt="REFRICAZ">
+        </div>
+        
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú de navegación">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        
+       <nav id="navMenu">
+    <a href="#inicio" class="active">Inicio</a> 
+    <a href="#servicios">Servicios</a>
+    <a href="#ventas">Ventas</a> <a href="#ofertas">Ofertas</a>
+    <a href="#contacto" class="btn-contacto">Contactar</a>
+        </nav>
+    </header>
+
+    <section id="inicio" class="hero">
+        <div class="hero-content">
+            <h1>Especialistas en Reparación y Mantenimiento de Línea Blanca</h1>
+            <p>Más de 20 años de experiencia respaldan nuestro servicio técnico calificado.</p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary" onclick="abrirModal('Instalación')">
+                    <i class="fa-solid fa-box-open"></i> Solicitar Instalación
+                </button>
+                <button class="btn btn-secondary" onclick="abrirModal('Reparación')">
+                    <i class="fa-solid fa-gears"></i> Solicitar Reparación
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="quick-contact-section">
+        <div class="quick-contact-container">
+            <a href="tel:5512728352" class="channel-card" id="link-telefono-rapido">
+                <i class="fa-solid fa-phone channel-icon"></i>
+                <div>
+                    <h4>Línea Telefónica</h4>
+                    <p id="texto-telefono-rapido">Llamar a central CDMX</p>
+                </div>
+            </a>
+            <a href="https://wa.me/525512728352" class="channel-card" target="_blank" id="link-whatsapp-rapido">
+                <i class="fa-brands fa-whatsapp channel-icon whatsapp-color"></i>
+                <div>
+                    <h4>WhatsApp</h4>
+                    <p id="texto-whatsapp-rapido">Chat de atención CDMX</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section id="nosotros" class="about-section scroll-animate">
+        <div class="about-container">
+            <div class="about-text">
+                <span class="badge">Nuestra Historia</span>
+                <h2>Más de 20 Años de Experiencia Nos Avalan</h2>
+                <p>En <strong>REFRICAZ</strong> nos respaldan más de 20 años de experiencia, con técnicos altamente certificados para ofrecerte un servicio integral y honesto en la reparación, instalación y mantenimiento de tus equipos de línea blanca.</p>
+                
+                <div class="about-stats">
+                    <div class="stat-item list-animate">
+                        <i class="fa-solid fa-layer-group stat-icon"></i>
+                        <div>
+                            <h3>Piezas Originales</h3>
+                            <p>Garantía de fábrica en cada componente.</p>
+                        </div>
+                    </div>
+                    <div class="stat-item list-animate">
+                        <i class="fa-solid fa-user-check stat-icon"></i>
+                        <div>
+                            <h3>Técnicos Certificados</h3>
+                            <p>Personal experto y calificado.</p>
+                        </div>
+                    </div>
+                    <div class="stat-item list-animate">
+                        <i class="fa-solid fa-file-signature stat-icon"></i>
+                        <div>
+                            <h3>Garantía Por Escrito</h3>
+                            <p>Hasta 2 meses de respaldo total.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="about-image">
+                <div class="image-wrapper">
+                    <img src="img/tecnico.jpg" alt="Técnico Refricaz">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="ofertas" class="offers-section scroll-animate">
+        <h2>Ofertas de Temporada</h2>
+        <div class="offers-grid">
+            <div class="card card-animate">
+                <div class="card-icon"><i class="fa-solid fa-percent"></i></div>
+                <h3>Especial Mes</h3>
+                <p>15% de Descuento en reparaciones generales este mes.</p>
+            </div>
+            <div class="card card-animate">
+                <div class="card-icon"><i class="fa-solid fa-bolt"></i></div>
+                <h3>Servicio Express</h3>
+                <p>Atención inmediata para emergencias en tu hogar.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="servicios" class="services-section scroll-animate">
+        <h2>Nuestros Servicios Especializados</h2>
+        <p class="subtitle">Especialistas en Reparación, Instalación y Mantenimiento de Línea Blanca</p>
+        
+        <div class="services-container">
+            <div class="service-box">
+                <div class="service-main">
+                    <img src="img/lavadora.png" class="icon-appliance-img" alt="Lavadoras">
+                    <h3>Lavadoras</h3>
+                </div>
+                <div class="service-details">
+                    <p>Reparación de transmisiones, bombas de agua, tarjetas electrónicas y mantenimiento preventivo para evitar malos olores.</p>
+                </div>
+            </div>
+
+            <div class="service-box">
+                <div class="service-main">
+                    <img src="img/refrigerador.png" class="icon-appliance-img" alt="Refrigeradores">
+                    <h3>Refrigeradores</h3>
+                </div>
+                <div class="service-details">
+                    <p>Solución a problemas de enfriamiento, carga de gas refrigerante, cambio de sensores y reparación de compresores.</p>
+                </div>
+            </div>
+
+            <div class="service-box">
+                <div class="service-main">
+                    <img src="img/secadora.png" class="icon-appliance-img" alt="Secadoras">
+                    <h3>Secadoras</h3>
+                </div>
+                <div class="service-details">
+                    <p>Mantenimiento de ductos, cambio de bandas, reparación de termostatos y sistemas de calentamiento (gas o eléctricos).</p>
+                </div>
+            </div>
+
+            <div class="service-box">
+                <div class="service-main">
+                    <img src="img/centro-lavado.png" class="icon-appliance-img" alt="Centros de Lavado">
+                    <h3>Centros de Lavado</h3>
+                </div>
+                <div class="service-details">
+                    <p>Servicio integral para equipos combo. Diagnóstico preciso en ciclos de lavado y secado simultáneos.</p>
+                </div>
+            </div>
+
+            <div class="service-box">
+                <div class="service-main">
+                    <img src="img/microondas.png" class="icon-appliance-img" alt="Microondas">
+                    <h3>Microondas</h3>
+                </div>
+                <div class="service-details">
+                    <p>Reparación de magnetrones, cambios de membrana táctil, transformadores y sistemas de seguridad de puerta.</p>
+                </div>
+            </div>
+        </div>  
+    </section>
+
+<section id="ventas" class="services-section scroll-animate">
+    <h2>Nuestros Equipos en Venta</h2>
+    <p class="subtitle">Encuentra las mejores marcas en lavadoras, refrigeradores y más.</p>
+    
+    <div class="carousel-container">
+        <div class="product-carousel">
+            <div class="product-card">
+                <img src="img/lavadora.png" alt="Lavadora Whirlpool">
+                <div class="product-info">
+                    <span class="brand-tag">Whirlpool</span>
+                    <h3>Lavadora Carga Frontal 20kg</h3>
+                    <p class="price">$12,500 MXN</p>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="img/refrigerador.png" alt="Refrigerador Samsung">
+                <div class="product-info">
+                    <span class="brand-tag">Samsung</span>
+                    <h3>Refrigerador French Door</h3>
+                    <p class="price">$18,900 MXN</p>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="img/microondas.png" alt="Microondas LG">
+                <div class="product-info">
+                    <span class="brand-tag">LG</span>
+                    <h3>Microondas NeoChef</h3>
+                    <p class="price">$3,200 MXN</p>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="img/centro-lavado.png" alt="Centro de Lavado Mabe">
+                <div class="product-info">
+                    <span class="brand-tag">Mabe</span>
+                    <h3>Centro de Lavado a Gas</h3>
+                    <p class="price">$22,000 MXN</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="btn-catalog-container" style="margin-top: 40px; text-align: center;">
+    <button onclick="mostrarCatalogoCompleto()" class="btn btn-primary">Ver Catálogo Completo <i class="fa-solid fa-arrow-right"></i></button>
+</div>
+</section>
+
+    <section id="protocolos" class="protocols-section scroll-animate">
+        <div class="protocols-container">
+            <div class="protocol-card">
+                <div class="protocol-text">
+                    <span class="protocol-badge">Atención Directa</span>
+                    <h2>Servicio Técnico</h2>
+                    <p>Permite que uno de nuestros técnicos especializados te brinde una asesoría integral para poder resolver el problema de tu equipo de forma rápida y eficiente.</p>
+                    <div class="protocol-highlight">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Contamos con todas nuestras refacciones originales y garantías por escrito hasta por 2 meses.</span>
+                    </div>
+                </div>
+                <div class="protocol-image">
+                     <img src="img/lavadora.jpg" alt="Centro de lavado moderno">
+                </div>
+            </div>  
+            <div class="protocol-card inverted">
+                <div class="protocol-image">
+                    <img src="img/ingenieros.jpg" alt="Mantenimiento técnico especializado">
+                </div>
+                <div class="protocol-text">
+                    <span class="protocol-badge orange">Estándar de Fábrica</span>
+                    <h2>Servicio Técnico Especializado</h2>
+                    <p>Contamos con la autorización de las marcas para realizar las reparaciones correspondientes, asegurando el respaldo total en cada intervención.</p>
+                    <div class="protocol-highlight">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                        <span>Todo bajo un estricto protocolo diseñado por nuestra empresa para satisfacer las necesidades de los clientes y apegados a las especificaciones del fabricante.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="garantia" class="warranty-section scroll-animate">
+        <div class="warranty-grid">
+            <div class="warranty-card active-trigger">
+                <div class="warranty-icon"><i class="fa-solid fa-file-signature"></i></div>
+                <h3>Garantía por Escrito</h3>
+                <p>Todos nuestros trabajos de reparación y mantenimiento cuentan con una garantía respaldada por escrito de hasta 2 meses.</p>
+            </div>
+            <div class="warranty-card active-trigger">
+                <div class="warranty-icon"><i class="fa-solid fa-layer-group"></i></div>
+                <h3>Refacciones Originales</h3>
+                <p>Utilizamos exclusivamente piezas nuevas y componentes originales de fábrica para asegurar el rendimiento óptimo de tu equipo.</p>
+            </div>
+            <div class="warranty-card active-trigger">
+                <div class="warranty-icon"><i class="fa-solid fa-user-check"></i></div>
+                <h3>Técnicos Certificados</h3>
+                <p>Nuestro personal está altamente calificado y en constante capacitación técnica para resolver cualquier falla.</p>
+            </div>
+            <div class="warranty-card active-trigger">
+                <div class="warranty-icon"><i class="fa-solid fa-award"></i></div>
+                <h3>Servicio Garantizado</h3>
+                <p>Tu satisfacción es nuestra prioridad absoluta. Ofrecemos un soporte post-venta inmediato para cualquier aclaración o revisión sin costo extra.</p>
+            </div>
+        </div>        
+    </section>
+    
+    <section id="marcas" class="brands-section scroll-animate">
+        <div class="brands-container">
+            <p class="brands-subtitle">SOPORTE TÉCNICO MULTIMARCA ESPECIALIZADO</p>
+            <h2>Marcas que Atendemos</h2>
+            <div class="brands-grid">
+                <div class="brand-item"><img src="img/logo-whirlpool.png" alt="Whirlpool"></div>
+                <div class="brand-item"><img src="img/logo-maytag.png" alt="Maytag"></div>
+                <div class="brand-item"><img src="img/logo-mabe.png" alt="Mabe"></div>
+                <div class="brand-item"><img src="img/logo-ge.png" alt="General Electric"></div>
+                <div class="brand-item"><img src="img/logo-samsung.png" alt="Samsung"></div>
+                <div class="brand-item"><img src="img/logo-lg.png" alt="LG"></div>
+                <div class="brand-item"><img src="img/logo-subzero.png" alt="Sub-Zero"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonios" class="reviews-section scroll-animate">
+        <div class="reviews-container">
+            <div class="reviews-header">
+                <span class="badge-review">Opiniones Reales</span>
+                <h2>Satisfacción en Cada Servicio</h2>
+                <p>La opinión de nuestros clientes es lo más importante. Conoce lo que dicen sobre nuestra atención y calidad.</p>
+            </div>
+            
+            <div class="reviews-wrapper">
+                <div class="reviews-grid" id="reviewsGrid">
+                    <div class="review-card">
+                        <div class="review-stars">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="review-text">"Excelente servicio con mi lavadora LG. El técnico llegó a tiempo, detectó la falla en la transmisión y la reparó el mismo día usando piezas originales. Muy recomendados."</p>
+                        <div class="review-author"><h4>Carlos Mendoza</h4><span>Cliente Verificado</span></div>
+                    </div>
+                    <div class="review-card">
+                        <div class="review-stars">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="review-text">"Repararon mi refrigerador que ya no enfriaba abajo. Me dieron garantía por escrito y el trato fue sumamente honesto y profesional desde la llamada inicial."</p>
+                        <div class="review-author"><h4>Laura Elena R.</h4><span>Cliente Verificado</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="more-reviews-action">
+                <button id="btnToggleReviews" class="btn-toggle-reviews" onclick="toggleVisibilidadComentarios()">
+                    <i class="fa-solid fa-chevron-down"></i> Ver más opiniones
+                </button>
+            </div>
+
+            <div class="add-review-box">
+                <h3>¿Has contratado nuestro servicio? Déjanos tu opinión</h3>
+                <form id="commentForm" class="comment-form">
+                    <div class="comment-row">
+                        <input type="text" id="commentUser" placeholder="Tu Nombre Completo" required>
+                        <div class="rating-select">
+                            <label for="commentStars">Calificación:</label>
+                            <select id="commentStars" required>
+                                <option value="5">&#9733;&#9733;&#9733;&#9733;&#9733; 5 Estrellas</option>
+                                <option value="4">&#9733;&#9733;&#9733;&#9733; 4 Estrellas</option>
+                                <option value="3">&#9733;&#9733;&#9733; 3 Estrellas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <textarea id="commentText" rows="3" placeholder="Cuéntanos tu experiencia..." required></textarea>
+                    <button type="submit" class="btn-submit-comment">
+                        <i class="fa-solid fa-comment-medical"></i> Publicar Comentario
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacto" class="contact-section scroll-animate">
+        <div class="contact-form-container">
+            <div class="form-header">
+                <h2>Envíanos la descripción de la falla en tu equipo</h2>
+                <p>Déjanos tus datos y un técnico se pondrá en contacto contigo en menos de 30 minutos.</p>
+            </div>
+            <form id="mainContactForm" class="styled-form" action="https://formspree.io/f/mredeyqg" method="POST">
+                <div class="form-row">
+                    <div class="input-group">
+                        <label for="mainName"><i class="fa-solid fa-user"></i> Nombre Completo</label>
+                        <input type="text" id="mainName" name="Nombre" required placeholder="Ej. Juan Pérez">
+                    </div>
+                    <div class="input-group">
+                        <label for="mainEmail"><i class="fa-solid fa-envelope"></i> Correo Electrónico</label>
+                        <input type="email" id="mainEmail" name="Email" required placeholder="ejemplo@correo.com">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group full-width">
+                        <label for="mainPhone"><i class="fa-solid fa-phone"></i> Teléfono de Contacto</label>
+                        <input type="tel" id="mainPhone" name="Telefono" required placeholder="Ej. 55-1234-5678">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group full-width">
+                        <label for="mainDetail"><i class="fa-solid fa-screwdriver-wrench"></i> Detalle del equipo, marca y falla</label>
+                        <textarea id="mainDetail" name="Mensaje" rows="4" required placeholder="Ej. Lavadora LG..."></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit-form">
+                        <i class="fa-solid fa-paper-plane"></i> ENVIAR SOLICITUD
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section id="sede-horarios" class="location-hours-section scroll-animate">
+        <div class="section-container">
+            <div class="headquarters-block">
+                <div class="block-header">
+                    <span class="badge-blue">Sede Principal</span>
+                    <h2>Nuestra Ubicación</h2>
+                    <p><i class="fa-solid fa-location-dot"></i> Periférico Boulevard Adolfo López Mateos 1977, Los Alpes, Álvaro Obregón, 01010 Ciudad de México, CDMX</p>
+                </div>
+                <div class="map-container">
+                    <div id="map"></div>
+                </div>
+            </div>
+            <div class="hours-block">
+                <div class="hours-card">
+                    <div class="hours-header">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <h3>Horarios de Atención</h3>
+                    </div>
+                    <div class="hours-body">
+                        <div class="hours-row" id="row-semana">     
+                            <span class="day">Lunes a Viernes</span>
+                            <span class="time">8:00 AM - 20:00 PM</span>
+                        </div>
+                        <div class="hours-row" id="row-sabado">
+                            <span class="day">Sábado</span>
+                            <span class="time">8:00 AM - 18:00 PM</span>
+                        </div>
+                        <div class="hours-row" id="row-domingo">
+                            <span class="day"><i class="fa-solid fa-calendar-day"></i> Domingo</span>
+                            <span class="time">10:00 AM - 18:00 PM</span>
+                        </div>
+                    </div>
+                    <div class="hours-footer">
+                        <p><i class="fa-solid fa-circle-check"></i> Cobertura en toda la zona metropolitana</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="main-footer">
+        <div class="footer-container">
+            <div class="footer-logo">
+                <img src="img/logo-blanco.png" class="footer-logo-img" alt="REFRICAZ">
+            </div>
+            <div class="footer-links">
+                <a href="#politicas" onclick="alert('Aquí se desplegarán las Políticas de Privacidad.')">Políticas De Privacidad</a>
+            </div>
+            <div class="footer-disclaimer">
+                <p><em>Aviso: Somos Un Centro De Servicio Técnico Multimarca Independiente. No Representamos El Servicio Técnico Oficial De Ninguna De Las Marcas Aquí Mencionadas. Los Nombres, Logotipos Y Marcas Son Utilizados Únicamente Con Fines Informativos Y Son Propiedad De Sus Respectivos Dueños.</em></p>
+            </div>
+            <hr class="footer-divider">
+            <div class="footer-rights">
+                <p>&copy; 2026 REFRICAZ. Todos Los Derechos Reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="chatbotContainer" class="chatbot-window minimized">
+        <div class="chatbot-header" onclick="toggleChatbot()">
+            <div class="chatbot-status">
+                <i class="fa-solid fa-robot"></i>
+                <span>Soporte REFRICAZ</span>
+            </div>
+            <i id="chatToggleIcon" class="fa-solid fa-chevron-up"></i>
+        </div>
+        
+        <div id="chatBody" class="chatbot-body">
+            </div>
+
+        <form id="chatInputForm" class="chatbot-input">
+            <div class="input-wrapper">
+                <input type="text" id="chatInputText" placeholder="Escribe tu respuesta aquí..." autocomplete="off">
+                <button type="submit" id="chatSubmitBtn" aria-label="Enviar">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div id="modalServicio" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="cerrarModal()">&times;</span>
+            <h3 id="modalTitle">Agendar Servicio</h3>
+            
+            <form id="appointmentForm" action="https://formspree.io/f/mredeyqg" method="POST">
+                <input type="hidden" id="tipoServicioOculto" name="Tipo_De_Servicio" value="">
+                
+                <div class="form-group">
+                    <label for="name">Nombre Completo:</label>
+                    <input type="text" id="name" name="Nombre" required placeholder="Ej. Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Teléfono:</label>
+                    <input type="tel" id="phone" name="Telefono" required placeholder="55-1234-5678">
+                </div>
+                <div class="form-group">
+                    <label for="desc">Detalle del equipo y falla:</label>
+                    <textarea id="desc" name="Detalle" rows="3" placeholder="Ej. Refrigerador Samsung no enfría"></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Enviar Solicitud</button>
+            </form>
+
+            <div class="modal-divider">
+                <span>O si prefieres atención inmediata</span>
+            </div>
+            <button type="button" class="btn-modal-wa" onclick="enviarWhatsAppDesdeModal()">
+                <i class="fa-brands fa-whatsapp"></i> Enviar mensaje por WhatsApp
+            </button>
+
+        </div>
+    </div>
+
+<section id="vista-catalogo" class="services-section" style="display: none; padding-top: 120px;">
+    <div class="catalog-header" style="display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto 30px auto; padding: 0 20px;">
+        <button onclick="regresarAlInicio()" class="btn-back" style="background: none; border: none; color: var(--primary-blue); font-weight: bold; cursor: pointer; font-size: 16px;">
+            <i class="fa-solid fa-arrow-left"></i> Volver al Inicio
+        </button>
+        
+        <div class="cart-icon-container" style="position: relative; cursor: pointer;">
+            <i class="fa-solid fa-cart-shopping" style="font-size: 28px; color: var(--primary-blue);"></i>
+            <span id="carrito-contador" style="position: absolute; top: -10px; right: -10px; background: var(--secondary-orange); color: white; border-radius: 50%; padding: 2px 7px; font-size: 12px; font-weight: bold;">0</span>
+        </div>
+    </div>
+
+    <h2>Catálogo de Equipos Premium</h2>
+    <p class="subtitle">Filtra por tipo de aparato o por tu marca de confianza.</p>
+
+    <div class="filter-bar" style="max-width: 1200px; margin: 30px auto; display: flex; gap: 15px; flex-wrap: wrap; padding: 0 20px;">
+        <div class="search-input-wrapper" style="flex: 1; min-width: 280px; position: relative;">
+            <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #a0aec0;"></i>
+            <input type="text" id="searchProduct" onkeyup="filtrarProductos()" placeholder="¿Qué equipo estás buscando? (ej. Lavadora)..." style="width: 100%; padding: 12px 12px 12px 45px; border: 1px solid #cbd5e0; border-radius: var(--radius); font-size: 16px;">
+        </div>
+
+        <select id="filterEquipo" onchange="filtrarProductos()" style="padding: 12px; border: 1px solid #cbd5e0; border-radius: var(--radius); font-size: 16px; min-width: 180px; background-color: white;">
+            <option value="todos">Todos los Equipos</option>
+            <option value="lavadora">Lavadoras</option>
+            <option value="refrigerador">Refrigeradores</option>
+            <option value="microondas">Microondas</option>
+            <option value="centro-lavado">Centros de Lavado</option>
+        </select>
+
+        <select id="filterMarca" onchange="filtrarProductos()" style="padding: 12px; border: 1px solid #cbd5e0; border-radius: var(--radius); font-size: 16px; min-width: 180px; background-color: white;">
+            <option value="todas">Todas las Marcas</option>
+            <option value="whirlpool">Whirlpool</option>
+            <option value="samsung">Samsung</option>
+            <option value="lg">LG</option>
+            <option value="mabe">Mabe</option>
+        </select>
+    </div>
+
+    <div class="products-grid" id="gridProductos" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; max-width: 1200px; margin: 0 auto; padding: 20px;">
+        
+        <div class="product-shop-card" data-equipo="lavadora" data-marca="whirlpool">
+            <img src="img/lavadora.png" alt="Lavadora Whirlpool" style="width: 100%; height: 200px; object-fit: contain; margin-bottom: 15px;">
+            <span class="brand-tag">Whirlpool</span>
+            <h3>Lavadora Carga Frontal 20kg</h3>
+            <p class="product-description" style="font-size: 14px; color: #718096; margin-bottom: 15px;">Tecnología de alta eficiencia con múltiples ciclos de lavado automático.</p>
+            <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
+                <span class="price" style="font-size: 22px; color: var(--secondary-orange); font-weight: bold;">$12,500 MXN</span>
+                <button onclick="intentarComprar('Lavadora Whirlpool 20kg')" class="btn btn-primary" style="padding: 8px 15px; font-size: 14px;">Comprar</button>
+            </div>
+        </div>
+
+        <div class="product-shop-card" data-equipo="refrigerador" data-marca="samsung">
+            <img src="img/refrigerador.png" alt="Refrigerador Samsung" style="width: 100%; height: 200px; object-fit: contain; margin-bottom: 15px;">
+            <span class="brand-tag">Samsung</span>
+            <h3>Refrigerador French Door 22 p³</h3>
+            <p class="product-description" style="font-size: 14px; color: #718096; margin-bottom: 15px;">Sistema de enfriamiento envolvente y cajones con control de humedad.</p>
+            <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
+                <span class="price" style="font-size: 22px; color: var(--secondary-orange); font-weight: bold;">$18,900 MXN</span>
+                <button onclick="intentarComprar('Refrigerador Samsung French Door')" class="btn btn-primary" style="padding: 8px 15px; font-size: 14px;">Comprar</button>
+            </div>
+        </div>
+
+        <div class="product-shop-card" data-equipo="microondas" data-marca="lg">
+            <img src="img/microondas.png" alt="Microondas LG" style="width: 100%; height: 200px; object-fit: contain; margin-bottom: 15px;">
+            <span class="brand-tag">LG</span>
+            <h3>Horno de Microondas NeoChef</h3>
+            <p class="product-description" style="font-size: 14px; color: #718096; margin-bottom: 15px;">Tecnología Smart Inverter para una cocción y descongelación uniforme.</p>
+            <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
+                <span class="price" style="font-size: 22px; color: var(--secondary-orange); font-weight: bold;">$3,200 MXN</span>
+                <button onclick="intentarComprar('Horno Microondas LG NeoChef')" class="btn btn-primary" style="padding: 8px 15px; font-size: 14px;">Comprar</button>
+            </div>
+        </div>
+
+        <div class="product-shop-card" data-equipo="centro-lavado" data-marca="mabe">
+            <img src="img/centro-lavado.png" alt="Centro de Lavado Mabe" style="width: 100%; height: 200px; object-fit: contain; margin-bottom: 15px;">
+            <span class="brand-tag">Mabe</span>
+            <h3>Centro de Lavado a Gas 20kg</h3>
+            <p class="product-description" style="font-size: 14px; color: #718096; margin-bottom: 15px;">Optimiza tu espacio lavando y secando de manera simultánea.</p>
+            <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
+                <span class="price" style="font-size: 22px; color: var(--secondary-orange); font-weight: bold;">$22,000 MXN</span>
+                <button onclick="intentarComprar('Centro de Lavado Mabe')" class="btn btn-primary" style="padding: 8px 15px; font-size: 14px;">Comprar</button>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section id="vista-checkout" class="services-section" style="display: none; padding-top: 120px;">
+        <div style="max-width: 800px; margin: 0 auto; padding: 0 20px;">
+            <button onclick="regresarAlCatalogo()" class="btn-back" style="background: none; border: none; color: var(--primary-blue); font-weight: bold; cursor: pointer; font-size: 16px; margin-bottom: 20px;">
+                <i class="fa-solid fa-arrow-left"></i> Volver al Catálogo
+            </button>
+            
+            <h2 style="text-align: left;">Finalizar Compra</h2>
+            <p class="subtitle" style="text-align: left; margin-bottom: 30px;">Revisa tu pedido y selecciona tu método de pago.</p>
+            
+            <div class="checkout-container" style="background: white; padding: 30px; border-radius: var(--radius); box-shadow: var(--card-shadow);">
+                
+                <h3 style="border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 20px; font-size: 20px;">Resumen de tu pedido</h3>
+                <p style="font-size: 18px; margin-bottom: 10px;"><strong>Producto:</strong> <span id="checkoutProducto" style="color: var(--primary-blue);"></span></p>
+                <p style="font-size: 16px; color: #718096; margin-bottom: 30px;"><strong>A nombre de:</strong> <span id="checkoutNombre"></span></p>
+                
+                <h3 style="border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 20px; font-size: 20px;">Método de Pago</h3>
+                
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <label style="display: flex; align-items: center; gap: 15px; padding: 15px; border: 1px solid #cbd5e0; border-radius: 8px; cursor: pointer;">
+                        <input type="radio" name="metodoPago" value="tarjeta" checked>
+                        <i class="fa-regular fa-credit-card" style="font-size: 24px; color: var(--primary-blue);"></i> Tarjeta de Crédito / Débito
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 15px; padding: 15px; border: 1px solid #cbd5e0; border-radius: 8px; cursor: pointer;">
+                        <input type="radio" name="metodoPago" value="transferencia">
+                        <i class="fa-solid fa-money-bill-transfer" style="font-size: 24px; color: var(--secondary-orange);"></i> Transferencia SPEI
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 15px; padding: 15px; border: 1px solid #cbd5e0; border-radius: 8px; cursor: pointer;">
+                        <input type="radio" name="metodoPago" value="efectivo">
+                        <i class="fa-solid fa-truck-fast" style="font-size: 24px; color: #38a169;"></i> Pago en Efectivo al Recibir
+                    </label>
+                </div>
+
+                <button onclick="confirmarPedido()" class="btn btn-primary" style="width: 100%; margin-top: 40px; font-size: 18px; padding: 15px; background-color: #38a169; border: none;">
+                    Confirmar Pedido <i class="fa-solid fa-check-circle"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+   <div id="modalLoginCompra" class="modal-chatbot-overlay" style="display: none;">
+        <div class="modal-chatbot-content" style="max-width: 400px; padding: 30px; border-radius: var(--radius); position: relative;">
+            <button class="close-chatbot" onclick="cerrarModalLogin()" style="position: absolute; top: 15px; right: 15px; font-size: 24px; background: none; border: none; cursor: pointer; color: #a0aec0;">&times;</button>
+            
+            <div class="modal-header" style="text-align: center; margin-bottom: 20px;">
+                <i class="fa-solid fa-user-circle" style="font-size: 45px; color: var(--primary-blue); margin-bottom: 10px;"></i>
+                <h2 style="color: var(--primary-blue); font-size: 22px; margin-bottom: 5px;">Inicia Sesión</h2>
+                <p style="font-size: 14px; color: #718096;">Para comprar: <strong id="productoSeleccionadoTexto" style="color: var(--dark-text);"></strong></p>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <input type="text" id="loginNombre" placeholder="Nombre(s)" style="width: 100%; padding: 12px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 14px;">
+                <input type="text" id="loginApellido" placeholder="Apellidos" style="width: 100%; padding: 12px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 14px;">
+                <input type="tel" id="loginTelefono" placeholder="Número Telefónico" style="width: 100%; padding: 12px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 14px;">
+                <input type="email" id="loginCorreo" placeholder="Correo Electrónico" style="width: 100%; padding: 12px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 14px;">
+            </div>
+            
+            <button onclick="procesarLogin()" class="btn btn-primary" style="width: 100%; margin-top: 20px; font-size: 16px; padding: 12px;">Continuar a Pagar <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDFYODvgmq5a-AC8PRHgDsLEdc1K8f2_24&callback=initMap"></script>
+
+
+</body>
+</html>

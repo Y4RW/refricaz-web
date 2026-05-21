@@ -1,0 +1,608 @@
+/* ===================================================
+   1. VARIABLES DE DISEÑO Y BASES
+   =================================================== */
+:root {
+    --primary-blue: #0f4c81;
+    --secondary-orange: #f26522;
+    --light-bg: #f8f9fa;
+    --dark-text: #2d3748;
+    --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --radius: 12px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background-color: var(--light-bg); color: var(--dark-text); overflow-x: hidden; }
+
+/* ===================================================
+   2. BARRA DE NAVEGACIÓN ESTILO CRISTAL TRASLÚCIDO
+   =================================================== */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 8% !important; 
+    position: fixed; 
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    background: transparent;
+    transition: all 0.4s ease;
+}
+
+.navbar.scrolled {
+    padding: 5px 8% !important;
+    background: rgba(255, 255, 255, 0.75); 
+    backdrop-filter: blur(12px);          
+    -webkit-backdrop-filter: blur(12px);   
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4); 
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);       
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: color 0.4s ease;
+}
+
+.navbar.scrolled .logo { color: var(--primary-blue); }
+
+nav { display: flex; gap: 30px; align-items: center; }
+
+nav a {
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.3s ease;
+}
+
+nav a:hover, nav a.active { color: white; }
+.navbar.scrolled nav a { color: #0942a4; }
+.navbar.scrolled nav a:hover, .navbar.scrolled nav a.active { color: var(--primary-blue); }
+
+.btn-contacto {
+    background: white;
+    color: var(--primary-blue) !important;
+    padding: 9px 22px;
+    border-radius: 20px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-contacto:hover { background: var(--secondary-orange); color: white !important; }
+.navbar.scrolled .btn-contacto { background: var(--primary-blue); color: white !important; }
+.navbar.scrolled .btn-contacto:hover { background: var(--secondary-orange); }
+
+/* ===================================================
+   NUEVO: BOTÓN DE NAVEGACIÓN MÓVIL (HAMBURGUESA)
+   =================================================== */
+.menu-toggle {
+    display: none; 
+    background: none;
+    border: none;
+    color: var(--primary-blue);
+    font-size: 26px;
+    cursor: pointer;
+    transition: transform 0.3s ease, color 0.3s ease;
+    padding: 5px;
+    z-index: 1001;
+}
+
+@keyframes slideDownMenu {
+    from { opacity: 0; transform: translateY(-15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===================================================
+   3. HERO SECTION
+   =================================================== */
+/* style.css - Sección HERO (Línea aprox 66) */
+.hero {
+    /* CAMBIO: Quitamos la URL de Unsplash y ponemos tu imagen local */
+    background: linear-gradient(135deg, rgba(15,76,129,0.95) 0%, rgba(20,40,80,0.9) 100%),
+                url('img/hero-bg.jpg') no-repeat center/cover; /* <--- AQUÍ ES EL CAMBIO */
+    height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;    
+    text-align: center;
+    color: white;
+    padding: 0 20px;
+}   
+.hero-content h1 { font-size: 42px; margin-bottom: 20px; max-width: 800px; font-weight: 700; }
+.hero-content p { font-size: 18px; margin-bottom: 30px; opacity: 0.9; }
+.hero-buttons { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+.btn { padding: 12px 24px; border-radius: var(--radius); border: none; font-size: 16px; font-weight: bold; cursor: pointer; transition: transform 0.2s, background-color 0.3s; }
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { background: var(--secondary-orange); color: white; }
+.btn-secondary { background: white; color: var(--primary-blue); }
+
+/* ===================================================
+   4. SOBRE NOSOTROS Y HISTORIA
+   =================================================== */
+.about-section { padding: 60px 8%; background-color: white; display: flex; justify-content: center; }
+.about-container { max-width: 1200px; width: 100%; display: flex; align-items: center; gap: 40px; }
+.about-text { flex: 1.5; text-align: left; }
+.about-text .badge { background-color: rgba(15, 76, 129, 0.1); color: var(--primary-blue); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; text-transform: uppercase; display: inline-block; margin-bottom: 15px; }
+.about-text h2 { color: var(--primary-blue); font-size: 32px; margin-bottom: 20px; font-weight: 700; }
+.about-text p { color: #4a5568; font-size: 15px; line-height: 1.6; margin-bottom: 25px; }
+.about-stats { display: flex; flex-direction: column; gap: 15px; }
+.stat-item { display: flex; align-items: center; gap: 15px; background: var(--light-bg); padding: 14px 20px; border-radius: var(--radius); border-left: 4px solid var(--primary-blue); }
+.stat-icon { font-size: 22px; color: var(--secondary-orange); width: 30px; text-align: center; }
+.about-image { flex: 1; display: flex; justify-content: center; align-items: center; }
+.image-wrapper { width: 100%; max-width: 320px; height: 380px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--card-shadow); }
+.image-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===================================================
+   5. CANALES RÁPIDOS Y OFERTAS
+   =================================================== */
+.quick-contact-section { padding: 30px 8%; background: var(--light-bg); }
+.quick-contact-container { max-width: 1100px; margin: 0 auto; display: flex; gap: 20px; flex-wrap: wrap; }
+.channel-card { display: flex; flex: 1; min-width: 280px; align-items: center; gap: 20px; background: white; padding: 20px; border-radius: var(--radius); text-decoration: none; color: inherit; border: 1px solid #e2e8f0; transition: all 0.3s ease; box-shadow: var(--card-shadow); }
+.channel-card:hover { transform: translateX(5px); border-color: var(--primary-blue); }
+.channel-icon { font-size: 28px; color: var(--primary-blue); }
+.channel-icon.whatsapp-color { color: #25D366; }
+.offers-section { padding: 60px 8%; text-align: center; }
+.offers-section h2 { margin-bottom: 40px; color: var(--primary-blue); font-weight: 700; }
+.offers-grid { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; }
+.card { background: white; padding: 30px; border-radius: var(--radius); box-shadow: var(--card-shadow); width: 300px; transition: transform 0.3s; }
+.card:hover { transform: translateY(-5px); }
+.card-icon { font-size: 40px; color: var(--primary-blue); margin-bottom: 15px; }
+
+/* ===================================================
+   6. SERVICIOS ESPECIALIZADOS
+   =================================================== */
+.services-section { padding: 60px 8%; background-color: white; text-align: center; }
+.services-section h2 { color: var(--primary-blue); font-size: 32px; margin-bottom: 10px; font-weight: 700; }
+.services-section .subtitle { font-size: 16px; color: #718096; margin-bottom: 40px; }
+.services-container { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+.service-box { background: var(--light-bg); border: 1px solid #e2e8f0; border-radius: var(--radius); width: 240px; padding: 25px; overflow: hidden; cursor: pointer; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02); transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1); }
+.service-main { transition: transform 0.3s ease; }
+.service-box h3 { font-size: 20px; color: var(--dark-text); }
+.service-box .service-details { max-height: 0; opacity: 0; overflow: hidden; transform: translateY(10px); transition: max-height 0.5s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.5s cubic-bezier(0.25, 1, 0.5, 1), transform 0.5s cubic-bezier(0.25, 1, 0.5, 1); }
+.service-details p { font-size: 14px; color: #4a5568; line-height: 1.5; margin-top: 15px; text-align: center; }
+
+@media (min-width: 769px) {
+    .service-box:hover { background: white; border-color: var(--secondary-orange); box-shadow: var(--card-shadow); transform: translateY(-5px); }
+    .service-box:hover .service-main { transform: translateY(-5px); }
+    .service-box:hover .service-details { max-height: 150px; opacity: 1; transform: translateY(0); }
+}
+
+/* ===================================================
+   7. PROTOCOLOS Y GARANTÍAS
+   =================================================== */
+.protocols-section { padding: 80px 8%; background-color: white; display: flex; justify-content: center; }
+.protocols-container { max-width: 1100px; width: 100%; display: flex; flex-direction: column; gap: 60px; }
+.protocol-card { display: flex; align-items: center; gap: 50px; width: 100%; }
+.protocol-card.inverted { flex-direction: row; }
+.protocol-text { flex: 1.2; text-align: left; }
+.protocol-badge { background-color: rgba(15, 76, 129, 0.1); color: var(--primary-blue); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; display: inline-block; margin-bottom: 12px; }
+.protocol-badge.orange { background-color: rgba(242, 101, 34, 0.1); color: var(--secondary-orange); }
+.protocol-text h2 { color: var(--primary-blue); font-size: 28px; margin-bottom: 15px; font-weight: 700; }
+.protocol-text p { color: #4a5568; font-size: 15px; line-height: 1.6; margin-bottom: 15px; }
+.protocol-highlight { background-color: var(--light-bg); padding: 15px 20px; border-radius: 8px; border-left: 4px solid var(--primary-blue); display: flex; gap: 15px; align-items: flex-start; }
+.protocol-highlight i { font-size: 20px; color: var(--primary-blue); margin-top: 2px; }
+.protocol-image img { width: 100%; max-width: 400px; height: 260px; object-fit: cover; border-radius: var(--radius); box-shadow: var(--card-shadow); }
+
+.warranty-section { padding: 80px 8%; background-color: var(--light-bg); }
+.warranty-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; }
+.warranty-card { background: white; padding: 40px 30px; border-radius: var(--radius); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); text-align: center; border-top: 4px solid var(--primary-blue); transition: transform 0.3s ease, border-color 0.3s ease; }
+.warranty-icon { font-size: 45px; color: var(--primary-blue); margin-bottom: 20px; transition: transform 0.3s ease; }
+.warranty-card h3 { font-size: 20px; color: var(--dark-text); margin-bottom: 15px; }
+.warranty-card p { font-size: 14px; color: #718096; line-height: 1.6; }
+.warranty-card:hover { transform: translateY(-8px); border-top-color: var(--secondary-orange); box-shadow: var(--card-shadow); }
+.warranty-card:hover .warranty-icon { color: var(--secondary-orange); transform: scale(1.1); }
+
+/* ===================================================
+   8. SECCIÓN DE MARCAS Y OPINIONES
+   =================================================== */
+.brands-section { padding: 60px 8%; background-color: white; text-align: center; border-bottom: 1px solid #f1f5f9; }
+.brands-subtitle { font-size: 11px; letter-spacing: 2px; color: #94a3b8; font-weight: 700; margin-bottom: 10px; }
+.brands-section h2 { font-size: 28px; color: var(--primary-blue); margin-bottom: 40px; font-weight: 700; }
+.brands-grid { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 40px; max-width: 1100px; margin: 0 auto; }
+.brand-item { display: flex; justify-content: center; align-items: center; width: 140px; height: 60px; opacity: 0.3; filter: grayscale(100%); transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1); transform: translateY(15px); }
+.brand-item img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+.reviews-section { padding: 80px 8%; background-color: var(--light-bg); text-align: center; }
+.reviews-container { max-width: 1100px; margin: 0 auto; }
+.reviews-header .badge-review { background-color: rgba(242, 101, 34, 0.1); color: var(--secondary-orange); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; text-transform: uppercase; display: inline-block; margin-bottom: 15px; }
+.reviews-header h2 { color: var(--primary-blue); font-size: 32px; font-weight: 700; margin-bottom: 15px; }
+.reviews-header p { color: #4a5568; font-size: 16px; margin-bottom: 45px; }
+.reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+.review-card { background: white; padding: 30px; border-radius: var(--radius); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); text-align: left; border-bottom: 3px solid #e2e8f0; transition: transform 0.3s ease; }
+.review-card:hover { transform: translateY(-4px); border-bottom-color: var(--primary-blue); }
+.review-stars { color: #ffb800; font-size: 16px; margin-bottom: 15px; }
+.review-text { color: #4a5568; font-size: 14.5px; line-height: 1.6; font-style: italic; margin-bottom: 20px; }
+.review-author h4 { color: var(--dark-text); font-size: 16px; margin-bottom: 2px; }
+.review-author span { font-size: 12px; color: #38a169; font-weight: 600; }
+
+.reviews-wrapper { max-height: 420px; overflow: hidden; transition: max-height 0.6s cubic-bezier(0.25, 1, 0.5, 1); margin-bottom: 25px; }
+.reviews-wrapper.expanded { max-height: 2500px; }
+.more-reviews-action { display: flex; justify-content: center; margin-bottom: 40px; }
+.btn-toggle-reviews { background-color: white; color: var(--primary-blue); border: 2px solid var(--primary-blue); padding: 10px 24px; font-size: 14.5px; font-weight: 700; border-radius: 25px; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); transition: all 0.3s ease; }
+.btn-toggle-reviews:hover { background-color: var(--primary-blue); color: white; transform: translateY(-1px); }
+
+.add-review-box { background: white; max-width: 750px; margin: 0 auto; padding: 35px 40px; border-radius: var(--radius); box-shadow: var(--card-shadow); text-align: left; border: 1px solid #e2e8f0; }
+.add-review-box h3 { color: var(--primary-blue); font-size: 20px; margin-bottom: 20px; }
+.comment-form { display: flex; flex-direction: column; gap: 15px; }
+.comment-row { display: flex; gap: 20px; width: 100%; margin-bottom: 5px; }
+.comment-row input { flex: 1; width: 50%; }
+.rating-select { flex: 1; width: 50%; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.comment-form input, .comment-form select, .comment-form textarea { padding: 12px 15px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 14.5px; background-color: #f8fafc; color: var(--dark-text); transition: all 0.3s ease; }
+.comment-form input:focus, .comment-form select:focus, .comment-form textarea:focus { outline: none; border-color: var(--secondary-orange); background-color: white; box-shadow: 0 0 0 3px rgba(242, 101, 34, 0.15); }
+.btn-submit-comment { background-color: var(--secondary-orange); color: white; font-weight: 700; font-size: 15px; border: none; padding: 12px 30px; border-radius: 30px; cursor: pointer; align-self: flex-start; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(242, 101, 34, 0.2); transition: all 0.3s ease; }
+.btn-submit-comment:hover { background-color: var(--primary-blue); transform: translateY(-1px); }
+
+/* ===================================================
+   9. FORMULARIO PRINCIPAL DE CONTACTO
+   =================================================== */
+.contact-section { padding: 80px 8%; background-color: var(--light-bg); display: flex; justify-content: center; }
+.contact-form-container { max-width: 800px; width: 100%; background: white; padding: 50px 40px; border-radius: var(--radius); box-shadow: var(--card-shadow); border: 1px solid #e2e8f0; }
+.form-header { text-align: center; margin-bottom: 35px; }
+.form-header h2 { color: var(--primary-blue); font-size: 28px; margin-bottom: 10px; font-weight: 700; }
+.form-header p { color: #718096; font-size: 15px; }
+.styled-form { display: flex; flex-direction: column; gap: 20px; }
+.form-row { display: flex; gap: 20px; width: 100%; }
+.input-group { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.input-group.full-width { flex: none; width: 100%; }
+.input-group label { font-size: 14px; font-weight: 600; color: var(--dark-text); display: flex; align-items: center; gap: 8px; }
+.input-group input, .input-group textarea { width: 100%; padding: 12px 16px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 15px; color: var(--dark-text); background-color: #f8fafc; transition: all 0.3s ease; }
+.input-group input:focus, .input-group textarea:focus { outline: none; border-color: var(--primary-blue); background-color: white; box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.15); }
+.form-actions { display: flex; justify-content: center; margin-top: 15px; }
+.btn-submit-form { background-color: var(--primary-blue); color: white; padding: 14px 40px; font-size: 16px; font-weight: 700; border: none; border-radius: 30px; cursor: pointer; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 12px rgba(15, 76, 129, 0.2); transition: all 0.3s ease; }
+
+/* ===================================================
+   10. PIE DE PÁGINA (FOOTER) Y MODALES BASES
+   =================================================== */
+.main-footer { background-color: #1a252f; color: #e2e8f0; padding: 50px 8% 30px 8%; text-align: center; }
+.footer-container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.footer-logo { color: #38bdf8; font-size: 28px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.footer-links a { color: #94a3b8; text-decoration: none; font-size: 16px; transition: color 0.3s ease; }
+.footer-disclaimer { max-width: 850px; font-size: 13px; line-height: 1.6; color: #94a3b8; }
+.footer-divider { width: 100%; border: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); margin: 10px 0; }
+.footer-rights { font-size: 14px; color: white; font-weight: 500; }
+
+.modal, .modal-success-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 2000; }
+.modal-content, .modal-success-content { background: white; padding: 40px 30px; border-radius: var(--radius); max-width: 450px; width: 90%; text-align: center; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); animation: ventanaEntrada 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.modal-content { width: 400px; position: relative; text-align: left; }
+.close-btn { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; }
+.success-icon { font-size: 65px; color: #38a169; margin-bottom: 20px; }
+.btn-success-close { background-color: var(--primary-blue); color: white; border: none; padding: 12px 35px; font-size: 15px; font-weight: 600; border-radius: 25px; cursor: pointer; transition: all 0.3s ease; }
+
+/* ===================================================
+   UBICACIÓN REAL Y HORARIOS (API MAPS INTEGRADA)
+   =================================================== */
+.location-hours-section { padding: 60px 8%; background-color: white; border-top: 1px solid #edf2f7; }
+.location-hours-section .section-container { max-width: 1100px; margin: 0 auto; display: flex; gap: 40px; align-items: stretch; }
+.headquarters-block { flex: 1; width: 50%; display: flex; flex-direction: column; }
+.block-header { text-align: left; margin-bottom: 20px; }
+.badge-blue { background-color: rgba(15, 76, 129, 0.1); color: var(--primary-blue); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; display: inline-block; margin-bottom: 10px; }
+.block-header h2 { color: var(--primary-blue); font-size: 28px; margin-bottom: 8px; font-weight: 700; }
+.block-header p { color: #4a5568; font-size: 14px; line-height: 1.4; }
+.block-header p i { color: var(--secondary-orange); margin-right: 4px; }
+.map-container { width: 100%; flex: 1; border-radius: var(--radius); overflow: hidden; box-shadow: var(--card-shadow); border: 1px solid #e2e8f0; }
+#map { width: 100%; height: 340px; display: block; }
+
+.hours-block { flex: 1; width: 50%; display: flex; padding-top: 83px; }
+.hours-card { background: white; border-radius: var(--radius); width: 100%; height: 100%; box-shadow: var(--card-shadow); border: 1px solid #e2e8f0; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+.hours-header { background: var(--primary-blue); color: white; padding: 20px; display: flex; align-items: center; gap: 12px; }
+.hours-header h3 { font-size: 18px; margin: 0; }
+.hours-body { padding: 10px 20px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.hours-row { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #edf2f7; font-size: 14px; transition: all 0.3s ease; }
+.hours-row:last-child { border-bottom: none; }
+.hours-row .day { font-weight: 600; color: var(--dark-text); }
+.current-day-highlight { background-color: rgba(15, 76, 129, 0.08) !important; margin: 0 -20px; padding: 15px 20px !important; border-left: 4px solid var(--primary-blue); font-weight: bold; }
+.hours-footer { background: var(--light-bg); padding: 18px 20px; text-align: center; font-size: 13px; color: #718096; border-top: 1px solid #edf2f7; }
+
+/* ===================================================
+   12. NUEVA ARQUITECTURA MINIMALISTA: CHATBOT FLOTANTE
+   =================================================== */
+.chatbot-window { position: fixed; bottom: 30px; right: 30px; width: 340px; background: white; border-radius: var(--radius); box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 1px solid #e2e8f0; z-index: 1000; display: flex; flex-direction: column; overflow: hidden; transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); }
+.chatbot-window.minimized { transform: translateY(calc(100% - 60px)); }
+.chatbot-header { background-color: var(--primary-blue); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+.chatbot-status { display: flex; align-items: center; gap: 12px; }
+.chatbot-body { height: 300px; padding: 20px; overflow-y: auto; background-color: #f8fafc; display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.4; }
+.chat-msg.bot { background-color: white; color: var(--dark-text); align-self: flex-start; border-bottom-left-radius: 2px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+.chat-msg.user { background-color: var(--primary-blue); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+
+.chat-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; width: 100%; }
+.btn-chat-grid-option { background-color: #ffffff; color: var(--primary-blue); border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 6px; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+.btn-chat-grid-option:hover { background-color: var(--primary-blue); color: white; border-color: var(--primary-blue); transform: translateY(-1px); }
+
+.chatbot-input { padding: 10px 14px; background: white; border-top: 1px solid #edf2f7; }
+.chatbot-input .input-wrapper { display: flex; align-items: center; background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 20px; padding: 4px 6px 4px 12px; }
+#chatInputText { flex: 1; border: none; background: transparent; outline: none; font-size: 13px; color: var(--dark-text); }
+#chatSubmitBtn { background: var(--primary-blue); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; }
+#chatSubmitBtn:hover { background: var(--secondary-orange); }
+
+.chat-msg.typing { display: flex; align-items: center; gap: 4px; padding: 12px 18px; }
+.typing-dot { width: 6px; height: 6px; background-color: #94a3b8; border-radius: 50%; animation: dotPulse 1.4s infinite ease-in-out both; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotPulse { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1.2); opacity: 1; } }
+@keyframes ventanaEntrada { from { opacity: 0; transform: scale(0.8) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+/* ===================================================
+   13. MOTORES DE SCROLL Y RESPONSIVO GENERAL (MÓVIL)
+   =================================================== */
+.scroll-animate { opacity: 0; transform: translateY(30px); transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1); }
+.scroll-animate.appear { opacity: 1; transform: translateY(0); }
+.about-stats .list-animate { opacity: 0; transform: translateX(-20px); transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+.about-section.appear .list-animate { opacity: 1; transform: translateX(0); }
+.about-section.appear .list-animate:nth-child(1) { transition-delay: 0.1s; }
+.about-section.appear .list-animate:nth-child(2) { transition-delay: 0.3s; }
+.about-section.appear .list-animate:nth-child(3) { transition-delay: 0.5s; }
+
+.offers-grid .card-animate, .reviews-grid .review-card { opacity: 0; transform: translateY(20px); transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+.offers-section.appear .card-animate, .reviews-section.appear .review-card { opacity: 1; transform: translateY(0); }
+.offers-section.appear .card-animate:nth-child(2), .reviews-section.appear .review-card:nth-child(2) { transition-delay: 0.2s; }
+
+@media (max-width: 768px) {
+    /* Ajustes específicos de la barra para el botón Hamburguesa */
+    .navbar { 
+        padding: 10px 6% !important; 
+        flex-direction: row !important; 
+        justify-content: space-between; 
+        background: white;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .menu-toggle { 
+        display: block; 
+    }
+
+    /* Menú desplegable tipo cortina */
+    nav { 
+        display: none; 
+        flex-direction: column; 
+        width: 100%; 
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        position: absolute;
+        top: 100%; 
+        left: 0;
+        padding: 20px 0;
+        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.05);
+        border-bottom: 2px solid #edf2f7;
+        gap: 10px; 
+        text-align: center;
+        z-index: 1000;
+    }
+
+    nav.active {
+        display: flex; 
+        animation: slideDownMenu 0.3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    nav a { 
+        margin: 0 !important; 
+        font-size: 16px; 
+        color: var(--primary-blue) !important;
+        padding: 12px 0;
+        width: 100%;
+        display: block;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.02);
+    }
+    
+    nav a:last-child {
+        border-bottom: none;
+    }
+    
+    .btn-contacto {
+        background: var(--primary-blue) !important;
+        color: white !important;
+        width: 70% !important;
+        margin: 10px auto 0 auto !important;
+        border-radius: 25px;
+        padding: 10px 0 !important;
+    }
+
+    /* Resto de estilos para celular */
+    .hero-content h1 { font-size: 28px; }
+    .about-container { flex-direction: column; gap: 30px; }
+    .protocol-card, .protocol-card.inverted { flex-direction: column !important; gap: 30px; }
+    .location-hours-section .section-container { flex-direction: column; gap: 30px; }
+    .headquarters-block, .hours-block { width: 100%; padding-top: 0; }
+    #map { height: 280px; }
+    .chatbot-window { right: 15px; bottom: 0; width: calc(100% - 30px); }
+    .comment-row { flex-direction: column; gap: 15px; }
+    .service-box.reveal { background: white; border-color: var(--secondary-orange); box-shadow: var(--card-shadow); }
+    .service-box.reveal .service-details { max-height: 150px; opacity: 1; transform: translateY(0); }
+    .warranty-grid .warranty-card.active-trigger.reveal-active { border-top-color: var(--secondary-orange); transform: translateY(-5px); }
+    .brand-item.active-brand { opacity: 1; filter: grayscale(0%); transform: scale(1.08); }
+}
+
+/* ===================================================
+   DISEÑO CORRECTO Y ALINEADO PARA MODALES COMPLETOS
+   =================================================== */
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 76, 129, 0.5); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 2000; }
+.modal-content { background: white; padding: 35px 30px; border-radius: var(--radius); max-width: 450px; width: 90%; position: relative; text-align: left; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); animation: ventanaEntrada 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.close-btn { position: absolute; top: 15px; right: 20px; font-size: 24px; color: #a0aec0; cursor: pointer; transition: color 0.2s ease; }
+.close-btn:hover { color: var(--secondary-orange); }
+.modal-content h3 { color: var(--primary-blue); font-size: 22px; font-weight: 700; margin-bottom: 20px; border-bottom: 2px solid #edf2f7; padding-bottom: 10px; }
+.form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; width: 100%; }
+.form-group label { font-size: 14px; font-weight: 600; color: var(--dark-text); }
+.form-group input, .form-group textarea { width: 100%; padding: 12px 14px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 14.5px; color: var(--dark-text); background-color: #f8fafc; transition: all 0.3s ease; }
+.form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary-blue); background-color: white; box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.15); }
+.btn-submit { background-color: var(--primary-blue); color: white; width: 100%; padding: 14px; font-size: 15px; font-weight: 700; border: none; border-radius: 25px; cursor: pointer; box-shadow: 0 4px 12px rgba(15, 76, 129, 0.2); transition: all 0.3s ease; margin-top: 10px; }
+.btn-submit:hover { background-color: var(--secondary-orange); box-shadow: 0 6px 16px rgba(242, 101, 34, 0.3); transform: translateY(-1px); }
+
+/* Alternativa Whatsapp Modal */
+.modal-divider { text-align: center; margin: 20px 0 15px 0; position: relative; }
+.modal-divider::before { content: ""; position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background-color: #edf2f7; z-index: 1; }
+.modal-divider span { background-color: white; padding: 0 10px; color: #a0aec0; font-size: 13px; position: relative; z-index: 2; }
+.btn-modal-wa { background-color: #25D366; color: white; width: 100%; padding: 14px; font-size: 15px; font-weight: 700; border: none; border-radius: 25px; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.2); transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-modal-wa:hover { background-color: #1ebc59; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37, 211, 102, 0.3); }
+
+/* ===================================================
+   ESTILOS OPTIMIZADOS PARA LOGOS MINIMALISTAS
+   =================================================== */
+.icon-appliance-img { width: 110px; height: 110px; object-fit: contain; margin-bottom: 5px; display: inline-block; transition: transform 0.3s ease; filter: invert(21%) sepia(51%) saturate(1478%) hue-rotate(186deg) brightness(93%) contrast(92%); }
+@media (min-width: 769px) {
+    .service-box:hover .icon-appliance-img { transform: scale(1.05); filter: invert(53%) sepia(81%) saturate(1915%) hue-rotate(341deg) brightness(97%) contrast(96%); }
+}
+
+/* ===================================================
+   INTEGRACIÓN DE LOGOS CORPORATIVOS REALES
+   =================================================== */
+.brand-logo-img { height: 75px; width: auto; object-fit: contain; display: block; margin-top: -5px; margin-bottom: -5px; transition: transform 0.3s ease; }
+/* style.css - Ajuste final para el logo del footer (hasta abajo) */
+.footer-logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.footer-logo-img {
+    height: 60px; /* Tamaño ideal para que resalte sin exagerar */
+    width: auto;
+    object-fit: contain;
+    opacity: 0.9; /* Un toque de transparencia para elegancia */
+}   
+
+/* ===================================================
+   NUEVO: SECCIÓN DE VENTAS (CARRUSEL)
+   =================================================== */
+.carousel-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.product-carousel {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto; /* Permite el desplazamiento horizontal */
+    padding: 20px 10px;
+    scroll-behavior: smooth;
+}
+
+/* Diseño de la barra de scroll para el carrusel */
+.product-carousel::-webkit-scrollbar {
+    height: 8px;
+}
+.product-carousel::-webkit-scrollbar-thumb {
+    background: var(--primary-blue);
+    border-radius: 4px;
+}
+
+.product-card {
+    min-width: 260px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+    flex-shrink: 0; /* Evita que las tarjetas se aplasten */
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--secondary-orange);
+    box-shadow: var(--card-shadow);
+}
+
+.product-card img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    margin-bottom: 15px;
+    /* Reutilizamos el filtro que usaste en icon-appliance-img si quieres mantener el mismo tono, 
+       o lo dejamos sin filtro para ver el producto a color */
+}
+
+.brand-tag {
+    background-color: rgba(15, 76, 129, 0.1);
+    color: var(--primary-blue);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    display: inline-block;
+    margin-bottom: 10px;
+}
+
+.product-info h3 {
+    font-size: 18px;
+    color: var(--dark-text);
+    margin-bottom: 10px;
+}
+
+.product-info .price {
+    font-size: 20px;
+    color: var(--secondary-orange);
+    font-weight: 700;
+}
+
+/* ===================================================
+   ESTILOS DEL CATÁLOGO COMPLETO
+   =================================================== */
+.product-shop-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.product-shop-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary-blue);
+    box-shadow: var(--card-shadow);
+}
+
+.btn-back:hover {
+    color: var(--secondary-orange) !important;
+}
+
+/* ===================================================
+   MODAL DE COMPRA (FASE 3 - LOGIN)
+   =================================================== */
+#modalLoginCompra {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6); /* Fondo oscuro semitransparente */
+    z-index: 9999; /* Para que quede por encima de toda la página */
+    align-items: center;
+    justify-content: center;
+}
+
+#modalLoginCompra .modal-chatbot-content {
+    background-color: white;
+    width: 90%;
+    max-width: 400px;
+    padding: 30px;
+    border-radius: var(--radius);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    position: relative;
+    animation: popIn 0.3s ease-out; /* Animación para que aparezca suavemente */
+}
+
+/* Animación de entrada para la ventanita */
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
