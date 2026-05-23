@@ -477,7 +477,7 @@ document.getElementById('commentForm').addEventListener('submit', function(e) {
 });
 
 // =========================================================================
-// 6. CONTROL INTERACTIVO DEL MENÚ HAMBURGUESA (MÓVIL)
+// 6. CONTROL INTERACTIVO DEL MENÚ ANVORGUESA (MÓVIL)
 // =========================================================================
 document.addEventListener("DOMContentLoaded", function() {
     const menuToggle = document.getElementById('menuToggle');
@@ -669,4 +669,151 @@ function confirmarPedido() {
     elementosLanding.forEach(function(elemento) {
         elemento.style.display = '';
     });
+
+    // ==========================================
+// CONFIGURACIÓN E INICIALIZACIÓN DE FIREBASE
+// ==========================================
+const firebaseConfig = {
+  apiKey: "AIzaSyBtUsiWTDr32o9rPKNZtA4LpqR1Er8VWWo",
+  authDomain: "refricaz-db.firebaseapp.com",
+  projectId: "refricaz-db",
+  storageBucket: "refricaz-db.firebasestorage.app",
+  messagingSenderId: "1070593957208",
+  appId: "1:1070593957208:web:7a82b6de1fe6d34f36992d"
+};
+
+// Inicializar Firebase en el entorno global
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// Elementos del DOM para la Autenticación
+let esLogin = true; 
+const modalAuth = document.getElementById('modalAuth');
+const btnAuth = document.getElementById('btnAuth');
+const closeAuth = document.getElementById('closeAuth');
+const authForm = document.getElementById('authForm');
+const authTitle = document.getElementById('authTitle');
+const btnSubmitAuth = document.getElementById('btnSubmitAuth');
+const toggleAuthText = document.getElementById('toggleAuthText');
+const btnAdmin = document.getElementById('btnAdmin');
+const userEmailSpan = document.getElementById('userEmail');
+
+// Mostrar / Ocultar Modal o Cerrar Sesión
+btnAuth.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (auth.currentUser) {
+        // Si el usuario ya está logueado, el botón sirve para cerrar sesión
+        auth.signOut().then(() => {
+            alert("Sesión cerrada correctamente");
+        });
+    } else {
+        // Si no está logueado, abre el modal
+        modalAuth.style.display = 'flex';
+    }
+});
+
+closeAuth.addEventListener('click', () => {
+    modalAuth.style.display = 'none';
+});
+
+// Intercambiar el formulario entre Login y Registro
+toggleAuthText.addEventListener('click', () => {
+    esLogin = !esLogin;
+    if (esLogin) {
+        authTitle.innerText = "Iniciar Sesión";
+        btnSubmitAuth.innerText = "Ingresar";
+        btnSubmitAuth.style.background = "#2ecc71";
+        toggleAuthText.innerText = "¿No tienes cuenta? Regístrate aquí";
+    } else {
+        authTitle.innerText = "Registrarse";
+        btnSubmitAuth.innerText = "Crear Cuenta";
+        btnSubmitAuth.style.background = "#3498db";
+        toggleAuthText.innerText = "¿Ya tienes cuenta? Inicia sesión aquí";
+    }
+});
+
+// Procesar el formulario (Login o Registro)
+authForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('authEmail').value;
+    const password = document.getElementById('authPassword').value;
+
+    if (esLogin) {
+        // --- PROCESO DE LOGIN ---
+        auth.signInWithEmailAndPassword(email, password)
+            .then(() => {
+                modalAuth.style.display = 'none';
+                authForm.reset();
+            })
+            .catch(error => {
+                alert("Error al iniciar sesión: " + error.message);
+            });
+    } else {
+
+        // Enlazamos el botón por su ID desde JavaScript
+document.getElementById('btnEjecutarLogin').addEventListener('click', () => {
+    console.log("El botón ha sido presionado correctamente");
+
+    // Aquí adentro mandas a llamar tu función de Firebase
+    // Por ejemplo: registrarUsuarioConFirebase();
+});
+        // --- PROCESO DE REGISTRO ---
+        auth.createUserWithEmailAndPassword(email, password)
+            .then((resultado) => {
+                // Al registrarse, guardamos sus datos en Firestore con rol 'cliente' por defecto
+                return db.collection('usuarios').doc(resultado.user.uid).set({
+                    correo: email,
+                    rol: 'cliente'
+                });
+            })
+            .then(() => {
+                modalAuth.style.display = 'none';
+                authForm.reset();
+                alert("¡Cuenta creada exitosamente!");
+            })
+            .catch(error => {
+                alert("Error en el registro: " + error.message);
+            });
+    }
+});
+
+// OBSERVADOR DEL ESTADO DE LA SESIÓN (Monitorea si hay un usuario activo)
+auth.onAuthStateChanged(user => {
+    if (user) {
+        // Usuario conectado
+        btnAuth.innerText = "Cerrar Sesión";
+        userEmailSpan.innerText = user.email;
+        userEmailSpan.style.display = 'inline';
+        
+        // Consultar la base de datos para verificar el rol del usuario
+        db.collection('usuarios').doc(user.uid).get().then(doc => {
+            if (doc.exists && doc.data().rol === 'admin') {
+                // Si es ADMIN, mostramos el botón exclusivo
+                btnAdmin.style.display = 'inline';
+                configurarVistasAdmin(true);
+            } else {
+                btnAdmin.style.display = 'none';
+                configurarVistasAdmin(false);
+            }
+        });
+    } else {
+        // Usuario desconectado
+        btnAuth.innerText = "Iniciar Sesión";
+        userEmailSpan.style.display = 'none';
+        btnAdmin.style.display = 'none';
+        configurarVistasAdmin(false);
+    }
+});
+
+// Función para habilitar o deshabilitar cosas de administrador en la interfaz
+function configurarVistasAdmin(esAdmin) {
+    if (esAdmin) {
+        console.log("Modo Administrador Activo. Aquí puedes habilitar opciones superiores.");
+        // Ejemplo: Si tienes un botón para añadir productos, podrías hacer:
+        // document.getElementById('btn-anadir-producto').style.display = 'block';
+    } else {
+        // Ocultar las opciones si no es admin
+    }
+}
 }
