@@ -486,25 +486,37 @@ document.getElementById('mainContactForm').addEventListener('submit', async func
 // Creacion de nuevas resenas conectadas a Firebase
 document.getElementById('commentForm').addEventListener('submit', async function(e) {
     e.preventDefault();
-    if (!clienteCompra.correo) {
+    if (!clienteCompra.correo || (!clienteCompra.uid && firebaseDisponible())) {
         alert("Inicia sesion o crea una cuenta antes de publicar tu comentario.");
         abrirLoginGeneral();
         return;
     }
-    const usuario = document.getElementById('commentUser').value;
-    const estrellasNum = parseInt(document.getElementById('commentStars').value);
-    const texto = document.getElementById('commentText').value;
+    const usuario = document.getElementById('commentUser').value.trim() || clienteCompra.nombreCompleto;
+    const estrellasNum = Math.max(1, Math.min(5, parseInt(document.getElementById('commentStars').value, 10) || 5));
+    const texto = document.getElementById('commentText').value.trim();
+
+    if (!texto) {
+        alert("Escribe tu experiencia antes de publicar el comentario.");
+        return;
+    }
 
     const nuevaResena = {
+        uid: clienteCompra.uid || "",
+        correo: clienteCompra.correo,
         usuario,
         estrellas: estrellasNum,
         texto,
         creadoEn: new Date().toISOString()
     };
 
+    const guardadoFirebase = await guardarResenaFirebase(nuevaResena);
+    if (!guardadoFirebase && firebaseDisponible()) {
+        alert("No se pudo guardar tu comentario en la base de datos. Revisa tu sesion e intenta de nuevo.");
+        return;
+    }
+
     agregarRespaldoLocal(TIENDA_RESENAS_KEY, nuevaResena);
     insertarTarjetaResena(nuevaResena, true);
-    guardarResenaFirebase(nuevaResena);
 
     const wrapper = document.querySelector('.reviews-wrapper');
     const boton = document.getElementById('btnToggleReviews');
@@ -544,10 +556,15 @@ function insertarTarjetaResena(resena, alInicio = false) {
 
 async function guardarResenaFirebase(resena) {
     if (!firebaseDisponible()) return false;
+    const usuarioActual = firebaseAuth.currentUser;
+    if (!usuarioActual) return false;
 
     try {
         await conTiempoLimite(firebaseDb.collection(FIREBASE_COLLECTIONS.resenas).add({
             ...resena,
+            uid: usuarioActual.uid,
+            correo: usuarioActual.email || resena.correo,
+            estrellas: Math.max(1, Math.min(5, Number(resena.estrellas) || 5)),
             creadoEn: firebase.firestore.FieldValue.serverTimestamp()
         }), 5000);
         return true;
@@ -809,7 +826,7 @@ const TIENDA_PRODUCTOS_DEFAULT = [
         precio: 12500,
         precioOferta: 10990,
         inventario: 4,
-        imagen: "img/lavadora.png",
+        imagen: "Imagenes/lavadora.png",
         especificaciones: [
             "Capacidad: 20kg",
             "Carga frontal",
@@ -828,7 +845,7 @@ const TIENDA_PRODUCTOS_DEFAULT = [
         precio: 18900,
         precioOferta: null,
         inventario: 2,
-        imagen: "img/refrigerador.png",
+        imagen: "Imagenes/refrigerador.png",
         especificaciones: [
             "Capacidad: 22 pies",
             "Puertas tipo French Door",
@@ -847,7 +864,7 @@ const TIENDA_PRODUCTOS_DEFAULT = [
         precio: 3200,
         precioOferta: 2790,
         inventario: 8,
-        imagen: "img/microondas.png",
+        imagen: "Imagenes/microondas.png",
         especificaciones: [
             "Tecnologia Smart Inverter",
             "Coccion uniforme",
@@ -866,7 +883,7 @@ const TIENDA_PRODUCTOS_DEFAULT = [
         precio: 22000,
         precioOferta: null,
         inventario: 0,
-        imagen: "img/centro-lavado.png",
+        imagen: "Imagenes/centro-lavado.png",
         especificaciones: [
             "Capacidad: 20kg",
             "Sistema a gas",
@@ -889,6 +906,61 @@ let firebaseDb = null;
 let firebaseStorage = null;
 let firebaseListo = false;
 let unsubscribeProductosFirebase = null;
+let unsubscribePerfilFirebase = null;
+let adminPedidos = [];
+let adminMetricas = [];
+
+function normalizarRol(valor) {
+    const rol = String(valor || "").trim().toLowerCase();
+    return rol === "admin" || rol === "administrador" ? "admin" : "cliente";
+}
+
+function clienteEsAdmin(perfil = {}) {
+    return normalizarRol(perfil.rol) === "admin" ||
+        perfil.admin === true ||
+        normalizarCorreo(perfil.correo) === normalizarCorreo(ADMIN_DEMO_USER);
+}
+
+function normalizarPerfilCliente(perfil = {}) {
+    const correo = normalizarCorreo(perfil.correo || perfil.email || "");
+    const rol = clienteEsAdmin({ ...perfil, correo }) ? "admin" : normalizarRol(perfil.rol);
+    return {
+        uid: perfil.uid || perfil.id || "",
+        nombreCompleto: perfil.nombreCompleto || perfil.nombre || correo || "Cliente",
+        telefono: perfil.telefono || "",
+        correo,
+        rol
+    };
+}
+
+function actualizarEstadoAdmin(esAdmin) {
+    adminAutenticado = Boolean(esAdmin);
+    if (adminAutenticado) {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
+    } else {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    }
+    actualizarControlesAdminEnTienda();
+}
+
+function sincronizarClienteEnListaLocal(perfil) {
+    const perfilNormalizado = normalizarPerfilCliente(perfil);
+    if (!perfilNormalizado.correo) return perfilNormalizado;
+
+    const indice = clientesDemo.findIndex(cliente =>
+        (perfilNormalizado.uid && cliente.uid === perfilNormalizado.uid) ||
+        normalizarCorreo(cliente.correo) === perfilNormalizado.correo
+    );
+
+    if (indice >= 0) {
+        clientesDemo[indice] = { ...clientesDemo[indice], ...perfilNormalizado };
+    } else {
+        clientesDemo.push(perfilNormalizado);
+    }
+
+    guardarStorageSeguro(TIENDA_CLIENTES_KEY, clientesDemo);
+    return perfilNormalizado;
+}
 
 function conTiempoLimite(promesa, milisegundos = 6500) {
     return Promise.race([
@@ -945,13 +1017,19 @@ async function inicializarTiendaRefricaz() {
     tiendaProductos = leerStorageSeguro(TIENDA_PRODUCTOS_KEY, TIENDA_PRODUCTOS_DEFAULT);
     carritoCompra = leerStorageSeguro(TIENDA_CARRITO_KEY, []);
     clientesDemo = leerStorageSeguro(TIENDA_CLIENTES_KEY, []);
-    clienteCompra = leerStorageSeguro(TIENDA_SESION_CLIENTE_KEY, { nombreCompleto: "", telefono: "", correo: "" });
-    adminAutenticado = sessionStorage.getItem(ADMIN_SESSION_KEY) === "true";
+    clienteCompra = normalizarPerfilCliente(leerStorageSeguro(TIENDA_SESION_CLIENTE_KEY, { nombreCompleto: "", telefono: "", correo: "" }));
+    actualizarEstadoAdmin(clienteEsAdmin(clienteCompra));
 
     inicializarFirebaseRefricaz();
     if (firebaseListo) {
+        observarSesionFirebase();
+        if (firebaseAuth.currentUser) {
+            await aplicarUsuarioFirebase(firebaseAuth.currentUser, { silencioso: true });
+        }
         tiendaProductos = await cargarProductosFirebase();
-        await cargarClientesFirebase();
+        if (adminAutenticado) {
+            await actualizarDashboardAdminDesdeFirebase();
+        }
         await cargarResenasFirebase();
         suscribirProductosFirebase();
     }
@@ -966,11 +1044,6 @@ async function inicializarTiendaRefricaz() {
     const adminForm = document.getElementById("adminProductForm");
     if (adminForm) {
         adminForm.addEventListener("submit", guardarProductoDesdeAdmin);
-    }
-
-    const adminLoginForm = document.getElementById("adminLoginForm");
-    if (adminLoginForm) {
-        adminLoginForm.addEventListener("submit", procesarLoginAdmin);
     }
 
     document.querySelectorAll("[data-nav-link]").forEach(link => {
@@ -1028,6 +1101,95 @@ function storageDisponible() {
     return Boolean(firebaseListo && firebaseStorage);
 }
 
+function observarSesionFirebase() {
+    if (!firebaseAuth || observarSesionFirebase.activo) return;
+    observarSesionFirebase.activo = true;
+
+    firebaseAuth.onAuthStateChanged(async usuario => {
+        if (usuario) {
+            await aplicarUsuarioFirebase(usuario, { silencioso: true });
+            return;
+        }
+
+        detenerSuscripcionPerfilCliente();
+        if (!clienteCompra.correo) actualizarEstadoAdmin(false);
+    });
+}
+
+async function obtenerPerfilUsuarioFirebase(usuarioAuth) {
+    if (!firebaseDisponible() || !usuarioAuth) return null;
+
+    const ref = firebaseDb.collection(FIREBASE_COLLECTIONS.clientes).doc(usuarioAuth.uid);
+    const doc = await conTiempoLimite(ref.get(), 7000);
+    const datos = doc.exists ? doc.data() : {};
+    const perfil = normalizarPerfilCliente({
+        ...datos,
+        uid: usuarioAuth.uid,
+        nombreCompleto: datos.nombreCompleto || usuarioAuth.displayName || usuarioAuth.email,
+        correo: datos.correo || usuarioAuth.email
+    });
+
+    if (!doc.exists) {
+        await guardarClientePerfilFirebase(usuarioAuth, perfil);
+    }
+
+    return perfil;
+}
+
+async function aplicarUsuarioFirebase(usuarioAuth, opciones = {}) {
+    try {
+        const perfil = await obtenerPerfilUsuarioFirebase(usuarioAuth);
+        if (!perfil) return null;
+
+        clienteCompra = perfil;
+        sincronizarClienteEnListaLocal(clienteCompra);
+        guardarSesionCliente();
+        actualizarEstadoAdmin(clienteEsAdmin(clienteCompra));
+        iniciarSuscripcionPerfilCliente(usuarioAuth.uid);
+
+        if (adminAutenticado) {
+            await actualizarDashboardAdminDesdeFirebase();
+        }
+
+        return clienteCompra;
+    } catch (error) {
+        if (!opciones.silencioso) {
+            alert("No pudimos cargar los datos de tu cuenta. Intenta de nuevo.");
+        }
+        console.warn("No se pudo aplicar la sesion Firebase.", error);
+        return null;
+    }
+}
+
+function iniciarSuscripcionPerfilCliente(uid) {
+    if (!firebaseDisponible() || !uid) return;
+    detenerSuscripcionPerfilCliente();
+
+    unsubscribePerfilFirebase = firebaseDb.collection(FIREBASE_COLLECTIONS.clientes).doc(uid)
+        .onSnapshot(doc => {
+            if (!doc.exists) return;
+            const perfilActualizado = normalizarPerfilCliente({ uid, ...doc.data() });
+            clienteCompra = perfilActualizado;
+            sincronizarClienteEnListaLocal(clienteCompra);
+            guardarSesionCliente();
+            actualizarEstadoAdmin(clienteEsAdmin(perfilActualizado));
+            if (adminAutenticado) {
+                actualizarDashboardAdminDesdeFirebase();
+            } else if (document.getElementById("vista-admin")?.style.display !== "none") {
+                regresarAlInicio();
+            }
+        }, error => {
+            console.warn("No se pudo escuchar el perfil del usuario.", error);
+        });
+}
+
+function detenerSuscripcionPerfilCliente() {
+    if (typeof unsubscribePerfilFirebase === "function") {
+        unsubscribePerfilFirebase();
+        unsubscribePerfilFirebase = null;
+    }
+}
+
 async function subirImagenProductoSiExiste(idProducto) {
     const inputArchivo = document.getElementById("adminImagenArchivo");
     const archivo = inputArchivo?.files?.[0];
@@ -1067,6 +1229,8 @@ async function cargarProductosFirebase() {
 }
 
 async function guardarProductosInicialesFirebase(productos) {
+    if (!adminAutenticado) return;
+
     try {
         const batch = firebaseDb.batch();
         productos.forEach(producto => {
@@ -1095,31 +1259,90 @@ function suscribirProductosFirebase() {
 }
 
 async function cargarClientesFirebase() {
-    if (!firebaseDisponible()) return;
+    if (!firebaseDisponible() || !adminAutenticado) return clientesDemo;
 
     try {
         const snapshot = await firebaseDb.collection(FIREBASE_COLLECTIONS.clientes).get();
-        clientesDemo = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        clientesDemo = snapshot.docs.map(doc => normalizarPerfilCliente({ id: doc.id, uid: doc.id, ...doc.data() }));
         guardarStorageSeguro(TIENDA_CLIENTES_KEY, clientesDemo);
+        return clientesDemo;
     } catch (error) {
         console.warn("No se pudieron leer clientes en Firebase.", error);
+        return clientesDemo;
     }
+}
+
+async function cargarPedidosFirebase() {
+    adminPedidos = leerStorageSeguro(TIENDA_PEDIDOS_KEY, []);
+    if (!firebaseDisponible() || !adminAutenticado) return adminPedidos;
+
+    try {
+        const snapshot = await firebaseDb.collection(FIREBASE_COLLECTIONS.pedidos)
+            .orderBy("creadoEn", "desc")
+            .limit(60)
+            .get();
+
+        adminPedidos = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        return adminPedidos;
+    } catch (error) {
+        console.warn("No se pudieron leer ventas en Firebase.", error);
+        return adminPedidos;
+    }
+}
+
+async function cargarMetricasFirebase() {
+    adminMetricas = [];
+    if (!firebaseDisponible() || !adminAutenticado) return adminMetricas;
+
+    try {
+        const snapshot = await firebaseDb.collection(FIREBASE_COLLECTIONS.metricas)
+            .orderBy("creadoEn", "desc")
+            .limit(250)
+            .get();
+
+        adminMetricas = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        return adminMetricas;
+    } catch (error) {
+        console.warn("No se pudieron leer metricas en Firebase.", error);
+        return adminMetricas;
+    }
+}
+
+async function actualizarDashboardAdminDesdeFirebase() {
+    if (!adminAutenticado) return;
+
+    await Promise.all([
+        cargarClientesFirebase(),
+        cargarPedidosFirebase(),
+        cargarMetricasFirebase()
+    ]);
+
+    renderizarEstadisticasAdmin();
+    renderizarTablaVentasAdmin();
+    renderizarUsuariosAdmin();
 }
 
 async function guardarClientePerfilFirebase(usuarioAuth, perfil) {
     if (!firebaseDisponible() || !usuarioAuth) return;
 
+    const perfilNormalizado = normalizarPerfilCliente({
+        ...perfil,
+        uid: usuarioAuth.uid,
+        correo: usuarioAuth.email || perfil.correo
+    });
+
     await firebaseDb.collection(FIREBASE_COLLECTIONS.clientes).doc(usuarioAuth.uid).set({
         uid: usuarioAuth.uid,
-        nombreCompleto: perfil.nombreCompleto,
-        telefono: perfil.telefono,
-        correo: perfil.correo,
+        nombreCompleto: perfilNormalizado.nombreCompleto,
+        telefono: perfilNormalizado.telefono,
+        correo: perfilNormalizado.correo,
+        rol: perfilNormalizado.rol,
         actualizadoEn: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
 }
 
 async function guardarProductoFirebase(producto) {
-    if (!firebaseDisponible()) return false;
+    if (!firebaseDisponible() || !adminAutenticado) return false;
 
     try {
         await firebaseDb.collection(FIREBASE_COLLECTIONS.productos).doc(producto.id).set({
@@ -1135,7 +1358,7 @@ async function guardarProductoFirebase(producto) {
 }
 
 async function eliminarProductoFirebase(idProducto) {
-    if (!firebaseDisponible()) return false;
+    if (!firebaseDisponible() || !adminAutenticado) return false;
 
     try {
         await firebaseDb.collection(FIREBASE_COLLECTIONS.productos).doc(idProducto).delete();
@@ -1304,13 +1527,16 @@ function guardarStorageSeguro(clave, valor) {
 }
 
 function guardarSesionCliente() {
+    clienteCompra = normalizarPerfilCliente(clienteCompra);
     guardarStorageSeguro(TIENDA_SESION_CLIENTE_KEY, clienteCompra);
     actualizarBotonSesionCliente();
 }
 
 function cerrarSesionCliente() {
+    detenerSuscripcionPerfilCliente();
     clienteCompra = { nombreCompleto: "", telefono: "", correo: "" };
     localStorage.removeItem(TIENDA_SESION_CLIENTE_KEY);
+    actualizarEstadoAdmin(false);
     if (firebaseAuth?.currentUser) {
         firebaseAuth.signOut().catch(error => console.warn("No se pudo cerrar sesion Firebase.", error));
     }
@@ -1326,6 +1552,10 @@ function actualizarBotonSesionCliente() {
         const nombre = clienteCompra.nombreCompleto.split(" ")[0] || "Cliente";
         boton.innerHTML = `<i class="fa-solid fa-user-check"></i> ${escapeHtml(nombre)} / Salir`;
         boton.onclick = cerrarSesionCliente;
+        const nombreComentario = document.getElementById("commentUser");
+        if (nombreComentario && !nombreComentario.value) {
+            nombreComentario.value = clienteCompra.nombreCompleto;
+        }
     } else {
         boton.innerHTML = '<i class="fa-solid fa-user"></i> Iniciar sesion';
         boton.onclick = abrirLoginGeneral;
@@ -1357,6 +1587,8 @@ function renderizarTiendaCompleta() {
     renderizarCarrito();
     renderizarAdminProductos();
     renderizarEstadisticasAdmin();
+    renderizarTablaVentasAdmin();
+    renderizarUsuariosAdmin();
 }
 
 function navegarDesdeMenuPrincipal(event) {
@@ -1440,7 +1672,7 @@ function renderizarVentasCarousel() {
         return `
             <button type="button" class="product-card ${agotado ? "is-sold-out" : ""}" onclick="seleccionarProductoCatalogo('${producto.id}')">
                 <div class="product-image-wrap compact">
-                    <img src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}">
+                    <img src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}" onerror="this.onerror=null;this.src='Imagenes/refrigerador.png';">
                     ${agotado ? '<span class="stock-badge sold">Agotado</span>' : productoTieneOferta(producto) ? '<span class="stock-badge offer">Oferta</span>' : ""}
                 </div>
                 <div class="product-info">
@@ -1488,7 +1720,7 @@ function renderizarTarjetaProducto(producto) {
         <article class="product-shop-card ${agotado ? "is-sold-out" : ""}" data-equipo="${escapeHtml(producto.categoria)}" data-marca="${escapeHtml(String(producto.marca).toLowerCase())}">
             <button type="button" onclick="seleccionarProductoCatalogo('${producto.id}')" class="product-detail-link" aria-label="Ver detalle de ${escapeHtml(producto.nombre)}">
             <div class="product-image-wrap">
-                <img src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}">
+                <img src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}" onerror="this.onerror=null;this.src='Imagenes/refrigerador.png';">
                 ${agotado ? '<span class="stock-badge sold">Agotado</span>' : oferta ? '<span class="stock-badge offer">Oferta</span>' : ""}
             </div>
             </button>
@@ -1574,7 +1806,7 @@ function abrirModalAgotado(idProducto) {
                 <div class="related-grid">
                     ${relacionados.map(item => `
                         <button type="button" class="related-card ${Number(item.inventario) <= 0 ? "is-sold-out" : ""}" onclick="cerrarModalAgotado(); seleccionarProductoCatalogo('${item.id}')">
-                            <img src="${escapeHtml(item.imagen)}" alt="${escapeHtml(item.nombre)}">
+                            <img src="${escapeHtml(item.imagen)}" alt="${escapeHtml(item.nombre)}" onerror="this.onerror=null;this.src='Imagenes/refrigerador.png';">
                             <span>${escapeHtml(item.marca)}</span>
                             <strong>${escapeHtml(item.nombre)}</strong>
                             <small>${Number(item.inventario) <= 0 ? "Agotado" : formatearPrecio(obtenerPrecioFinal(item))}</small>
@@ -1604,7 +1836,7 @@ function verDetalleProducto(idProducto) {
 
     contenedor.innerHTML = `
         <div class="product-detail-media ${agotado ? "is-sold-out" : ""}">
-            <img src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}">
+            <img src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}" onerror="this.onerror=null;this.src='Imagenes/refrigerador.png';">
             ${agotado ? '<span class="stock-badge sold">Agotado</span>' : oferta ? '<span class="stock-badge offer">Oferta</span>' : ""}
         </div>
         <div class="product-detail-info">
@@ -1731,13 +1963,13 @@ function renderizarCarrito() {
         return `
             <div class="cart-item">
                 <button type="button" onclick="abrirDetalleDesdeCarrito('${item.id}')" class="cart-product-link" aria-label="Ver ${escapeHtml(producto.nombre)}">
-                    <img src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}">
+                    <img src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}" onerror="this.onerror=null;this.src='Imagenes/refrigerador.png';">
                 </button>
                 <div class="cart-item-info">
                     <button type="button" onclick="abrirDetalleDesdeCarrito('${item.id}')" class="cart-title-link">
                         <h4>${escapeHtml(producto.nombre)}</h4>
                     </button>
-                    <span>${escapeHtml(producto.marca)} Â· ${formatearPrecio(obtenerPrecioFinal(producto))}</span>
+                    <span>${escapeHtml(producto.marca)} &middot; ${formatearPrecio(obtenerPrecioFinal(producto))}</span>
                     <button type="button" onclick="abrirDetalleDesdeCarrito('${item.id}')" class="cart-view-details">Ver detalles y especificaciones</button>
                     <strong>${formatearPrecio(subtotal)}</strong>
                     <div class="cart-qty-controls">
@@ -1824,7 +2056,7 @@ function cerrarModalLogin(limpiar = true) {
     actualizarVisibilidadChatbot();
 
     if (!limpiar) return;
-    ["loginNombre", "loginApellido", "loginTelefono", "loginCorreo", "loginPassword", "loginCorreoExistente", "loginPasswordExistente", "adminCorreoAuth", "adminPasswordAuth"].forEach(id => {
+    ["loginNombre", "loginApellido", "loginTelefono", "loginCorreo", "loginPassword", "loginCorreoExistente", "loginPasswordExistente"].forEach(id => {
         const campo = document.getElementById(id);
         if (campo) campo.value = "";
     });
@@ -1832,28 +2064,23 @@ function cerrarModalLogin(limpiar = true) {
 }
 
 function cambiarModoCliente(modo) {
-    modoClienteCompra = ["registro", "admin"].includes(modo) ? modo : "login";
+    modoClienteCompra = modo === "registro" ? "registro" : "login";
 
     const loginCampos = document.getElementById("clienteLoginCampos");
     const registroCampos = document.getElementById("clienteRegistroCampos");
-    const adminCampos = document.getElementById("adminLoginCampos");
     const tabLogin = document.getElementById("tabClienteLogin");
     const tabRegistro = document.getElementById("tabClienteRegistro");
-    const tabAdmin = document.getElementById("tabAdminLogin");
     const titulo = document.getElementById("clienteAuthTitulo");
     const boton = document.getElementById("btnClienteAuth");
 
     if (loginCampos) loginCampos.style.display = modoClienteCompra === "login" ? "flex" : "none";
     if (registroCampos) registroCampos.style.display = modoClienteCompra === "registro" ? "flex" : "none";
-    if (adminCampos) adminCampos.style.display = modoClienteCompra === "admin" ? "flex" : "none";
     if (tabLogin) tabLogin.classList.toggle("active", modoClienteCompra === "login");
     if (tabRegistro) tabRegistro.classList.toggle("active", modoClienteCompra === "registro");
-    if (tabAdmin) tabAdmin.classList.toggle("active", modoClienteCompra === "admin");
     if (titulo) {
         const titulos = {
             login: "Iniciar Sesion",
-            registro: "Crear cuenta",
-            admin: "Acceso Administrador"
+            registro: "Crear cuenta"
         };
         titulo.innerText = titulos[modoClienteCompra];
     }
@@ -1861,8 +2088,7 @@ function cambiarModoCliente(modo) {
         const accion = carritoCompra.length ? " y pagar" : "";
         const textos = {
             login: `Iniciar sesion${accion}`,
-            registro: `Crear cuenta${accion}`,
-            admin: "Entrar al panel"
+            registro: `Crear cuenta${accion}`
         };
         boton.innerHTML = `${textos[modoClienteCompra]} <i class="fa-solid fa-arrow-right"></i>`;
     }
@@ -1896,26 +2122,6 @@ function abrirLoginGeneral() {
 }
 
 async function procesarLogin() {
-    if (modoClienteCompra === "admin") {
-        const correoAdmin = normalizarCorreo(document.getElementById("adminCorreoAuth").value);
-        const passwordAdmin = document.getElementById("adminPasswordAuth").value.trim();
-
-        const accesoAdminFirebase = await autenticarAdminFirebase(correoAdmin, passwordAdmin);
-        const accesoAdminLocal = correoAdmin === normalizarCorreo(ADMIN_DEMO_USER) && passwordAdmin === ADMIN_DEMO_PASSWORD;
-
-        if (!accesoAdminFirebase && !accesoAdminLocal) {
-            alert("Correo o contrasena de administrador incorrectos.");
-            return;
-        }
-
-        adminAutenticado = true;
-        sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
-        mostrarToast("Administrador autenticado", "success");
-        cerrarModalLogin(true);
-        mostrarVistaEspecial("vista-admin");
-        return;
-    }
-
     if (modoClienteCompra === "login") {
         const correo = normalizarCorreo(document.getElementById("loginCorreoExistente").value);
         const password = document.getElementById("loginPasswordExistente").value.trim();
@@ -1938,18 +2144,18 @@ async function procesarLogin() {
             return;
         }
 
-        clienteCompra = {
-            nombreCompleto: clienteExistente.nombreCompleto,
-            telefono: clienteExistente.telefono,
-            correo: clienteExistente.correo
-        };
+        clienteCompra = sincronizarClienteEnListaLocal(clienteExistente);
         guardarSesionCliente();
+        actualizarEstadoAdmin(clienteEsAdmin(clienteCompra));
+        if (clienteCompra.uid) iniciarSuscripcionPerfilCliente(clienteCompra.uid);
 
         mostrarToast("Sesion iniciada", "success");
         renderizarCheckout();
         cerrarModalLogin(true);
         if (carritoCompra.length) {
             mostrarVistaEspecial("vista-checkout");
+        } else if (adminAutenticado) {
+            mostrarVistaEspecial("vista-admin");
         } else {
             mostrarCatalogoCompleto();
         }
@@ -1979,16 +2185,18 @@ async function procesarLogin() {
         return;
     }
 
-    clienteCompra = {
+    clienteCompra = normalizarPerfilCliente({
         nombreCompleto: `${nombre} ${apellido}`,
         telefono,
-        correo
-    };
-    guardarSesionCliente();
+        correo,
+        rol: "cliente"
+    });
 
     const registroOk = await registrarCliente(correo, password, clienteCompra);
     if (!registroOk) return;
 
+    guardarSesionCliente();
+    actualizarEstadoAdmin(clienteEsAdmin(clienteCompra));
     mostrarToast("Cuenta creada correctamente", "success");
     renderizarCheckout();
     cerrarModalLogin(true);
@@ -2003,19 +2211,22 @@ async function autenticarCliente(correo, password) {
     if (firebaseDisponible()) {
         try {
             const credencial = await conTiempoLimite(firebaseAuth.signInWithEmailAndPassword(correo, password), 9000);
-            const perfilDoc = await conTiempoLimite(firebaseDb.collection(FIREBASE_COLLECTIONS.clientes).doc(credencial.user.uid).get(), 7000);
-            const perfil = perfilDoc.exists ? perfilDoc.data() : {};
-            return {
-                nombreCompleto: perfil.nombreCompleto || credencial.user.displayName || correo,
-                telefono: perfil.telefono || "",
-                correo: credencial.user.email || correo
-            };
+            return await obtenerPerfilUsuarioFirebase(credencial.user);
         } catch (error) {
             console.warn("Login Firebase fallido.", error);
         }
     }
 
-    return clientesDemo.find(cliente => normalizarCorreo(cliente.correo) === correo && cliente.password === password);
+    const clienteLocal = clientesDemo.find(cliente => normalizarCorreo(cliente.correo) === correo && cliente.password === password);
+    if (!clienteLocal && correo === normalizarCorreo(ADMIN_DEMO_USER) && password === ADMIN_DEMO_PASSWORD) {
+        return normalizarPerfilCliente({
+            nombreCompleto: "Administrador REFRICAZ",
+            telefono: "",
+            correo,
+            rol: "admin"
+        });
+    }
+    return clienteLocal ? normalizarPerfilCliente(clienteLocal) : null;
 }
 
 async function registrarCliente(correo, password, perfil) {
@@ -2029,8 +2240,8 @@ async function registrarCliente(correo, password, perfil) {
             const credencial = await conTiempoLimite(firebaseAuth.createUserWithEmailAndPassword(correo, password), 9000);
             await credencial.user.updateProfile({ displayName: perfil.nombreCompleto });
             await guardarClientePerfilFirebase(credencial.user, perfil);
-            clientesDemo.push({ uid: credencial.user.uid, ...perfil });
-            guardarStorageSeguro(TIENDA_CLIENTES_KEY, clientesDemo);
+            clienteCompra = sincronizarClienteEnListaLocal({ uid: credencial.user.uid, ...perfil });
+            iniciarSuscripcionPerfilCliente(credencial.user.uid);
             return true;
         } catch (error) {
             if (error.code === "auth/email-already-in-use") {
@@ -2042,21 +2253,14 @@ async function registrarCliente(correo, password, perfil) {
         }
     }
 
-    clientesDemo.push({ ...perfil, password });
-    guardarStorageSeguro(TIENDA_CLIENTES_KEY, clientesDemo);
-    return true;
-}
-
-async function autenticarAdminFirebase(correo, password) {
-    if (!firebaseDisponible()) return false;
-
-    try {
-        const credencial = await firebaseAuth.signInWithEmailAndPassword(correo, password);
-        return normalizarCorreo(credencial.user.email) === normalizarCorreo(ADMIN_DEMO_USER);
-    } catch (error) {
-        console.warn("Login admin Firebase fallido.", error);
-        return false;
+    clienteCompra = normalizarPerfilCliente(perfil);
+    const perfilLocal = sincronizarClienteEnListaLocal(clienteCompra);
+    const indiceLocal = clientesDemo.findIndex(cliente => normalizarCorreo(cliente.correo) === perfilLocal.correo);
+    if (indiceLocal >= 0) {
+        clientesDemo[indiceLocal].password = password;
+        guardarStorageSeguro(TIENDA_CLIENTES_KEY, clientesDemo);
     }
+    return true;
 }
 
 function renderizarCheckout() {
@@ -2218,8 +2422,17 @@ function mostrarVistaEspecial(idVista) {
     document.body.classList.toggle("store-mode", idVista === "vista-catalogo" || idVista === "vista-producto" || idVista === "vista-checkout");
     if (idVista === "vista-catalogo") renderizarCatalogo();
     if (idVista === "vista-admin") {
+        if (!adminAutenticado) {
+            regresarAlInicio();
+            abrirLoginGeneral();
+            mostrarToast("Inicia sesion con una cuenta autorizada");
+            return;
+        }
         renderizarAdminProductos();
         renderizarEstadisticasAdmin();
+        renderizarTablaVentasAdmin();
+        renderizarUsuariosAdmin();
+        actualizarDashboardAdminDesdeFirebase();
     }
     actualizarControlesAdminEnTienda();
     actualizarVisibilidadChatbot();
@@ -2244,59 +2457,29 @@ function regresarAlInicio() {
 
 function mostrarPanelAdmin() {
     if (!adminAutenticado) {
-        abrirAccesoAdmin();
+        mostrarToast("Inicia sesion con una cuenta autorizada");
+        abrirLoginGeneral();
         return;
     }
     mostrarVistaEspecial("vista-admin");
 }
 
 function abrirAccesoAdmin() {
-    cambiarModoCliente("admin");
+    cambiarModoCliente("login");
     const textoProducto = document.getElementById("productoSeleccionadoTexto");
-    if (textoProducto) textoProducto.innerText = "panel administrador";
+    if (textoProducto) textoProducto.innerText = "acceso a tu cuenta";
     const modalLogin = document.getElementById("modalLoginCompra");
     if (modalLogin) modalLogin.style.display = "flex";
     actualizarVisibilidadChatbot();
-    setTimeout(() => document.getElementById("adminCorreoAuth")?.focus(), 50);
+    setTimeout(() => document.getElementById("loginCorreoExistente")?.focus(), 50);
 }
 
 function cerrarAccesoAdmin() {
-    const modal = document.getElementById("modalAdminLogin");
-    if (modal) modal.style.display = "none";
-    if (!adminAutenticado) document.body.classList.remove("admin-mode");
-    actualizarVisibilidadChatbot();
-
-    if (window.location.hash === "#admin") {
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-    }
-}
-
-async function procesarLoginAdmin(event) {
-    event.preventDefault();
-    const usuario = normalizarCorreo(document.getElementById("adminUsuario").value);
-    const password = document.getElementById("adminPassword").value.trim();
-    const error = document.getElementById("adminLoginError");
-
-    const accesoAdminFirebase = await autenticarAdminFirebase(usuario, password);
-    const accesoAdminLocal = usuario === normalizarCorreo(ADMIN_DEMO_USER) && password === ADMIN_DEMO_PASSWORD;
-
-    if (!accesoAdminFirebase && !accesoAdminLocal) {
-        if (error) error.innerText = "Usuario o contrasena incorrectos.";
-        return;
-    }
-
-    adminAutenticado = true;
-    sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
-    const modal = document.getElementById("modalAdminLogin");
-    if (modal) modal.style.display = "none";
-    document.getElementById("adminLoginForm")?.reset();
-    mostrarVistaEspecial("vista-admin");
+    cerrarModalLogin();
 }
 
 function cerrarSesionAdmin() {
-    adminAutenticado = false;
-    sessionStorage.removeItem(ADMIN_SESSION_KEY);
-    regresarAlInicio();
+    cerrarSesionCliente();
 }
 
 function revisarHashAdmin() {
@@ -2313,9 +2496,8 @@ function actualizarVisibilidadChatbot() {
     const productoVisible = document.getElementById("vista-producto")?.style.display !== "none";
     const checkoutVisible = document.getElementById("vista-checkout")?.style.display !== "none";
     const adminVisible = document.getElementById("vista-admin")?.style.display !== "none";
-    const adminLoginVisible = document.getElementById("modalAdminLogin")?.style.display === "flex";
     const authVisible = document.getElementById("modalLoginCompra")?.style.display === "flex";
-    const ocultar = catalogoVisible || productoVisible || checkoutVisible || adminVisible || adminLoginVisible || authVisible;
+    const ocultar = catalogoVisible || productoVisible || checkoutVisible || adminVisible || authVisible;
 
     chatbot.style.display = ocultar ? "none" : "flex";
 }
@@ -2325,10 +2507,19 @@ function actualizarControlesAdminEnTienda() {
     if (botonAdminCatalogo) {
         botonAdminCatalogo.style.display = adminAutenticado ? "inline-flex" : "none";
     }
+    const botonNavAdmin = document.getElementById("btnNavAdmin");
+    if (botonNavAdmin) {
+        botonNavAdmin.style.display = adminAutenticado ? "inline-flex" : "none";
+    }
 }
 
 async function guardarProductoDesdeAdmin(event) {
     event.preventDefault();
+    if (!adminAutenticado) {
+        mostrarToast("No tienes permisos para guardar productos");
+        return;
+    }
+
     const botonGuardar = event.submitter || document.querySelector("#adminProductForm .btn-admin-save");
     const textoBotonOriginal = botonGuardar?.innerHTML;
     if (botonGuardar) {
@@ -2444,11 +2635,11 @@ function renderizarAdminProductos() {
         const estado = producto.visible === false ? "Oculto" : agotado ? "Agotado" : "Visible";
         return `
             <article class="admin-product-row">
-                <img src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}">
+                <img src="${escapeHtml(producto.imagen)}" alt="${escapeHtml(producto.nombre)}" onerror="this.onerror=null;this.src='Imagenes/refrigerador.png';">
                 <div class="admin-product-main">
                     <div>
                         <h4>${escapeHtml(producto.nombre)}</h4>
-                        <p>${escapeHtml(producto.marca)} Â· ${escapeHtml(producto.categoria)}</p>
+                        <p>${escapeHtml(producto.marca)} &middot; ${escapeHtml(producto.categoria)}</p>
                     </div>
                     <div class="admin-product-tags">
                         <span class="${producto.visible === false ? "tag-muted" : agotado ? "tag-danger" : "tag-ok"}">${estado}</span>
@@ -2471,8 +2662,9 @@ function renderizarAdminProductos() {
 }
 
 function renderizarEstadisticasAdmin() {
-    const pedidos = leerStorageSeguro(TIENDA_PEDIDOS_KEY, []);
-    const metricas = leerStorageSeguro(TIENDA_METRICAS_KEY, {
+    const pedidosLocales = leerStorageSeguro(TIENDA_PEDIDOS_KEY, []);
+    const pedidos = adminPedidos.length ? adminPedidos : pedidosLocales;
+    const metricasLocales = leerStorageSeguro(TIENDA_METRICAS_KEY, {
         visitas: 0,
         chatbot: 0,
         contactoDirecto: 0,
@@ -2484,13 +2676,14 @@ function renderizarEstadisticasAdmin() {
         ...clientesDemo.map(cliente => normalizarCorreo(cliente.correo)).filter(Boolean),
         ...pedidos.map(pedido => normalizarCorreo(pedido.cliente?.correo)).filter(Boolean)
     ]);
+    const metricasRemotas = adminMetricas.length ? adminMetricas : null;
 
     const valores = {
         ventas: pedidos.length,
         clientes: clientesUnicos.size,
-        chatbot: Number(metricas.chatbot) || 0,
-        contacto: Number(metricas.contactoDirecto) || 0,
-        visitas: Number(metricas.visitas) || 0
+        chatbot: metricasRemotas ? metricasRemotas.filter(item => item.tipo === "chatbot").length : Number(metricasLocales.chatbot) || 0,
+        contacto: metricasRemotas ? metricasRemotas.filter(item => item.tipo === "contactoDirecto").length : Number(metricasLocales.contactoDirecto) || 0,
+        visitas: metricasRemotas ? metricasRemotas.filter(item => item.tipo === "visita").length : Number(metricasLocales.visitas) || 0
     };
 
     const asignarTexto = (id, texto) => {
@@ -2528,6 +2721,147 @@ function renderizarEstadisticasAdmin() {
     `).join("");
 }
 
+function formatearFechaAdmin(valor) {
+    if (!valor) return "";
+    const fecha = typeof valor.toDate === "function"
+        ? valor.toDate()
+        : valor.seconds
+            ? new Date(valor.seconds * 1000)
+            : new Date(valor);
+
+    if (Number.isNaN(fecha.getTime())) return "";
+    return fecha.toLocaleDateString("es-MX", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function obtenerPedidosAdmin() {
+    return adminPedidos.length ? adminPedidos : leerStorageSeguro(TIENDA_PEDIDOS_KEY, []);
+}
+
+function renderizarTablaVentasAdmin() {
+    const cuerpo = document.getElementById("adminSalesTableBody");
+    const contador = document.getElementById("adminSalesCount");
+    if (!cuerpo) return;
+
+    const pedidos = obtenerPedidosAdmin();
+    if (contador) contador.innerText = `${pedidos.length} venta${pedidos.length === 1 ? "" : "s"}`;
+
+    if (!pedidos.length) {
+        cuerpo.innerHTML = `
+            <tr>
+                <td colspan="5" class="admin-empty-cell">Todavia no hay ventas registradas.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    cuerpo.innerHTML = pedidos.map(pedido => {
+        const cliente = pedido.cliente || {};
+        const productos = Array.isArray(pedido.items) && pedido.items.length
+            ? pedido.items.map(item => `${escapeHtml(item.nombre || "Producto")} x ${Number(item.cantidad) || 1}`).join("<br>")
+            : "Pedido sin detalle";
+        const fecha = formatearFechaAdmin(pedido.creadoEn || pedido.fecha || pedido.guardadoLocalEn);
+        const estado = pedido.estado || "pendiente";
+
+        return `
+            <tr>
+                <td>
+                    <strong>${escapeHtml(pedido.folio || pedido.id || "Venta")}</strong>
+                    ${fecha ? `<small>${escapeHtml(fecha)}</small>` : ""}
+                </td>
+                <td>
+                    <strong>${escapeHtml(cliente.nombreCompleto || "Cliente")}</strong>
+                    <small>${escapeHtml(cliente.correo || "")}</small>
+                </td>
+                <td>${productos}</td>
+                <td><strong>${formatearPrecio(pedido.total)}</strong></td>
+                <td><span class="admin-status-pill">${escapeHtml(estado.replace(/_/g, " "))}</span></td>
+            </tr>
+        `;
+    }).join("");
+}
+
+function obtenerClaveUsuarioAdmin(usuario) {
+    return usuario.uid || usuario.id || usuario.correo;
+}
+
+function renderizarUsuariosAdmin() {
+    const lista = document.getElementById("adminUsersList");
+    const contador = document.getElementById("adminUsersCount");
+    if (!lista) return;
+
+    const usuarios = [...clientesDemo]
+        .map(normalizarPerfilCliente)
+        .filter(usuario => usuario.correo)
+        .sort((a, b) => {
+            if (normalizarRol(a.rol) !== normalizarRol(b.rol)) return normalizarRol(a.rol) === "admin" ? -1 : 1;
+            return a.nombreCompleto.localeCompare(b.nombreCompleto);
+        });
+
+    if (contador) contador.innerText = `${usuarios.length} usuario${usuarios.length === 1 ? "" : "s"}`;
+
+    if (!usuarios.length) {
+        lista.innerHTML = '<div class="admin-empty-state">No hay usuarios registrados todavia.</div>';
+        return;
+    }
+
+    lista.innerHTML = usuarios.map(usuario => {
+        const clave = obtenerClaveUsuarioAdmin(usuario);
+        const rol = normalizarRol(usuario.rol);
+        return `
+            <article class="admin-user-row">
+                <div class="admin-user-avatar">${escapeHtml((usuario.nombreCompleto || usuario.correo).charAt(0).toUpperCase())}</div>
+                <div class="admin-user-main">
+                    <strong>${escapeHtml(usuario.nombreCompleto || "Cliente")}</strong>
+                    <span>${escapeHtml(usuario.correo)}</span>
+                </div>
+                <select class="admin-role-select" data-user-key="${escapeHtml(clave)}" onchange="actualizarRolUsuarioAdmin(this.dataset.userKey, this.value)">
+                    <option value="cliente" ${rol === "cliente" ? "selected" : ""}>Cliente</option>
+                    <option value="admin" ${rol === "admin" ? "selected" : ""}>Admin</option>
+                </select>
+            </article>
+        `;
+    }).join("");
+}
+
+async function actualizarRolUsuarioAdmin(claveUsuario, rolNuevo) {
+    if (!adminAutenticado) {
+        mostrarToast("No tienes permisos para cambiar roles");
+        return;
+    }
+
+    const rol = normalizarRol(rolNuevo);
+    const usuario = clientesDemo.find(item => String(obtenerClaveUsuarioAdmin(item)) === String(claveUsuario));
+    if (!usuario) return;
+
+    usuario.rol = rol;
+    guardarStorageSeguro(TIENDA_CLIENTES_KEY, clientesDemo);
+
+    if (firebaseDisponible() && usuario.uid) {
+        try {
+            await firebaseDb.collection(FIREBASE_COLLECTIONS.clientes).doc(usuario.uid).set({
+                rol,
+                actualizadoEn: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+            mostrarToast("Rol actualizado", "success");
+        } catch (error) {
+            console.warn("No se pudo actualizar el rol en Firebase.", error);
+            mostrarToast("Rol actualizado solo en respaldo local");
+        }
+    } else {
+        mostrarToast("Rol actualizado en respaldo local", "success");
+    }
+
+    if (String(obtenerClaveUsuarioAdmin(clienteCompra)) === String(claveUsuario)) {
+        clienteCompra.rol = rol;
+        guardarSesionCliente();
+        actualizarEstadoAdmin(clienteEsAdmin(clienteCompra));
+        if (!adminAutenticado) regresarAlInicio();
+    }
+
+    renderizarUsuariosAdmin();
+    renderizarEstadisticasAdmin();
+}
+
 function editarProductoAdmin(idProducto) {
     const producto = obtenerProductoPorId(idProducto);
     if (!producto) return;
@@ -2551,6 +2885,8 @@ function editarProductoAdmin(idProducto) {
 }
 
 async function alternarVisibilidadProducto(idProducto) {
+    if (!adminAutenticado) return;
+
     const producto = obtenerProductoPorId(idProducto);
     if (!producto) return;
     producto.visible = producto.visible === false;
@@ -2560,6 +2896,8 @@ async function alternarVisibilidadProducto(idProducto) {
 }
 
 async function eliminarProductoAdmin(idProducto) {
+    if (!adminAutenticado) return;
+
     const producto = obtenerProductoPorId(idProducto);
     if (!producto) return;
     if (!confirm(`Eliminar "${producto.nombre}" del catalogo?`)) return;
@@ -2573,6 +2911,8 @@ async function eliminarProductoAdmin(idProducto) {
 }
 
 async function reiniciarCatalogoDemo() {
+    if (!adminAutenticado) return;
+
     if (!confirm("Restaurar los productos de demostracion y vaciar el carrito?")) return;
     tiendaProductos = JSON.parse(JSON.stringify(TIENDA_PRODUCTOS_DEFAULT));
     carritoCompra = [];
@@ -2620,6 +2960,7 @@ Object.assign(window, {
     guardarProductoDesdeAdmin,
     limpiarFormularioAdmin,
     editarProductoAdmin,
+    actualizarRolUsuarioAdmin,
     alternarVisibilidadProducto,
     eliminarProductoAdmin,
     reiniciarCatalogoDemo

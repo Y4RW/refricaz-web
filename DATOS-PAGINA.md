@@ -5,7 +5,7 @@
 - Proyecto: `refricaz-250ea`
 - Hosting: se publica con Firebase Hosting.
 - Productos: Firestore, coleccion `productos`
-- Clientes: Firebase Authentication y Firestore, coleccion `clientes`
+- Clientes y roles: Firebase Authentication y Firestore, coleccion `clientes`
 - Pedidos: Firestore, coleccion `pedidos`
 - Imagenes: Firebase Storage, carpeta `productos/`
 - Metricas: Firestore, coleccion `metricas`
@@ -30,7 +30,8 @@ firebase deploy --only hosting,functions,firestore:rules,storage
 ## Requisitos en Firebase Console
 
 - Activar Authentication con proveedor `Email/Password`.
-- Crear el usuario administrador `admin@refricaz.com` con contrasena `refricaz2026` o cambiar esos datos en `script.js`.
+- El administrador entra desde el login normal. Para dar acceso, asigna `rol: "admin"` en el documento `clientes/{uid}` o desde el panel de Usuarios cuando ya exista un admin.
+- La cuenta `admin@refricaz.com` queda como acceso inicial de respaldo; despues puedes otorgar o quitar roles desde la pagina.
 - Activar Firestore Database.
 - Activar Storage.
 - Si usas Cloud Functions para enviar correo, el proyecto debe estar en plan Blaze.

@@ -31,6 +31,9 @@
             <button type="button" class="btn-user-access" onclick="abrirLoginGeneral()">
                 <i class="fa-solid fa-user"></i> Iniciar sesion
             </button>
+            <button type="button" id="btnNavAdmin" class="btn-admin-access" onclick="mostrarPanelAdmin()" style="display: none;">
+                <i class="fa-solid fa-table-columns"></i> Panel admin
+            </button>
             <a href="#contacto" class="btn-contacto">Contactar</a>
         </nav>
     </header>
@@ -313,6 +316,8 @@
                                 <option value="5">&#9733;&#9733;&#9733;&#9733;&#9733; 5 Estrellas</option>
                                 <option value="4">&#9733;&#9733;&#9733;&#9733; 4 Estrellas</option>
                                 <option value="3">&#9733;&#9733;&#9733; 3 Estrellas</option>
+                                <option value="2">&#9733;&#9733; 2 Estrellas</option>
+                                <option value="1">&#9733; 1 Estrella</option>
                             </select>
                         </div>
                     </div>
@@ -661,9 +666,6 @@
                 <button type="button" id="tabClienteRegistro" onclick="cambiarModoCliente('registro')">
                     <i class="fa-solid fa-user-plus"></i> Crear cuenta
                 </button>
-                <button type="button" id="tabAdminLogin" onclick="cambiarModoCliente('admin')">
-                    <i class="fa-solid fa-shield-halved"></i> Administrador
-                </button>
             </div>
 
             <div id="clienteLoginCampos" class="customer-auth-fields">
@@ -679,12 +681,6 @@
                 <input type="password" id="loginPassword" placeholder="Crear contrasena">
             </div>
 
-            <div id="adminLoginCampos" class="customer-auth-fields auth-admin-fields" style="display: none;">
-                <input type="email" id="adminCorreoAuth" placeholder="Correo de administrador">
-                <input type="password" id="adminPasswordAuth" placeholder="Contrasena">
-                <p class="auth-demo-note admin-note">Crea este usuario en Firebase Auth o usa admin@refricaz.com / refricaz2026 como respaldo local.</p>
-            </div>
-            
             <button id="btnClienteAuth" onclick="procesarLogin()" class="btn btn-primary" style="width: 100%; margin-top: 20px; font-size: 16px; padding: 12px;">Iniciar sesion y pagar <i class="fa-solid fa-arrow-right"></i></button>
             <p class="auth-demo-note">Las cuentas se registran con Firebase Authentication.</p>
         </div>
@@ -724,32 +720,6 @@
         </div>
     </div>
 
-    <div id="modalAdminLogin" class="modal-admin-login" style="display: none;">
-        <div class="admin-login-card">
-            <button type="button" class="panel-close-btn admin-login-close" onclick="cerrarAccesoAdmin()" aria-label="Cerrar acceso admin">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <div class="admin-login-brand">
-                <img src="Imagenes/logo-blanco.png" alt="REFRICAZ">
-                <span>Acceso privado</span>
-                <h2>Administrador</h2>
-                <p>Ingresa tus credenciales para modificar catalogo, precios, ofertas e inventario.</p>
-            </div>
-            <form id="adminLoginForm" class="admin-login-form">
-                <label>Usuario
-                    <input type="text" id="adminUsuario" autocomplete="username" required>
-                </label>
-                <label>Contrasena
-                    <input type="password" id="adminPassword" autocomplete="current-password" required>
-                </label>
-                <button type="submit">
-                    <i class="fa-solid fa-unlock-keyhole"></i> Entrar al panel
-                </button>
-                <p id="adminLoginError" class="admin-login-error"></p>
-            </form>
-        </div>
-    </div>
-
     <section id="vista-admin" class="admin-section" style="display: none;">
         <div class="admin-shell">
             <div class="admin-topbar">
@@ -760,12 +730,10 @@
                     <i class="fa-solid fa-store"></i> Ver catalogo
                 </button>
                 <div class="admin-title">
-                    <span>Panel del dueno</span>
-                    <h2>Administrador de catalogo</h2>
+                    <span>Dashboard operativo</span>
+                    <h2>Panel administrador</h2>
                 </div>
-                <button type="button" onclick="reiniciarCatalogoDemo()" class="btn-admin-danger">
-                    <i class="fa-solid fa-rotate-left"></i> Restaurar demo
-                </button>
+                
                 <button type="button" onclick="cerrarSesionAdmin()" class="btn-admin-back">
                     <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesion
                 </button>
@@ -794,8 +762,8 @@
                             </select>
                         </label>
                         <label>Imagen
-                            <input type="text" id="adminImagen" required placeholder="Imagenes/lavadora.png o URL de Firebase Storage">
-                            <input type="file" id="adminImagenArchivo" accept="image/*">
+                            <input type="text" id="adminImagen" required placeholder="URL">
+                            
                         </label>
                     </div>
                     <label>Descripcion
@@ -873,6 +841,37 @@
                     <div id="adminStatsChart" class="bar-chart"></div>
                 </div>
             </div>
+
+            <div class="admin-data-grid">
+                <section class="admin-table-panel">
+                    <div class="admin-list-header">
+                        <h3>Ventas recientes</h3>
+                        <span id="adminSalesCount">0 ventas</span>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-data-table">
+                            <thead>
+                                <tr>
+                                    <th>Folio</th>
+                                    <th>Cliente</th>
+                                    <th>Productos</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminSalesTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="admin-table-panel">
+                    <div class="admin-list-header">
+                        <h3>Usuarios</h3>
+                        <span id="adminUsersCount">0 usuarios</span>
+                    </div>
+                    <div id="adminUsersList" class="admin-users-list"></div>
+                </section>
+            </div>
         </div>
     </section>
 
@@ -898,10 +897,9 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-storage-compat.js"></script>
-    <script src="script.js?v=20260524-4"></script>
+    <script src="script.js?v=20260526-roles"></script>
     <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDFYODvgmq5a-AC8PRHgDsLEdc1K8f2_24&callback=initMap"></script>
 
 
 </body>
 </html>
-5

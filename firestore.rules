@@ -2,35 +2,72 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isBootstrapAdmin() {
+      return signedIn() && request.auth.token.email == "admin@refricaz.com";
+    }
+
+    function isAdmin() {
+      return signedIn() && (
+        isBootstrapAdmin() ||
+        get(/databases/$(database)/documents/clientes/$(request.auth.uid)).data.rol == "admin" ||
+        get(/databases/$(database)/documents/clientes/$(request.auth.uid)).data.admin == true
+      );
+    }
+
+    function isOwner(clienteId) {
+      return signedIn() && request.auth.uid == clienteId;
+    }
+
     match /productos/{productoId} {
       allow read: if true;
-      allow create, update, delete: if request.auth != null;
+      allow create, update, delete: if isAdmin();
     }
 
     match /clientes/{clienteId} {
-      allow create: if request.auth != null && request.auth.uid == clienteId;
-      allow read: if request.auth != null;
-      allow update: if request.auth != null && request.auth.uid == clienteId;
+      allow create: if isOwner(clienteId) && (
+        !("rol" in request.resource.data) ||
+        request.resource.data.rol == "cliente" ||
+        (isBootstrapAdmin() && request.resource.data.rol == "admin")
+      );
+      allow read: if isOwner(clienteId) || isAdmin();
+      allow update: if isAdmin() || (
+        isOwner(clienteId) &&
+        request.resource.data.diff(resource.data).changedKeys().hasOnly([
+          "uid",
+          "nombreCompleto",
+          "telefono",
+          "correo",
+          "actualizadoEn"
+        ])
+      );
     }
 
     match /pedidos/{pedidoId} {
-      allow create: if request.auth != null;
-      allow read, update, delete: if request.auth != null;
+      allow create: if signedIn();
+      allow read, update, delete: if isAdmin();
     }
 
     match /resenas/{resenaId} {
       allow read: if true;
-      allow create: if true;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.estrellas is number
+        && request.resource.data.estrellas >= 1
+        && request.resource.data.estrellas <= 5;
     }
 
     match /solicitudes/{solicitudId} {
       allow create: if true;
-      allow read, update, delete: if request.auth != null;
+      allow read, update, delete: if isAdmin();
     }
 
     match /metricas/{metricaId} {
       allow create: if true;
-      allow read, update, delete: if request.auth != null;
+      allow read, update, delete: if isAdmin();
     }
   }
 }

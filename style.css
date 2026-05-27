@@ -11,7 +11,10 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-body { background-color: var(--light-bg); color: var(--dark-text); overflow-x: hidden; }
+html { width: 100%; min-height: 100%; background: var(--light-bg); overflow-x: hidden; scroll-behavior: smooth; }
+body { width: 100%; min-height: 100%; background-color: var(--light-bg); color: var(--dark-text); overflow-x: clip; }
+section, header, footer { width: 100%; }
+img { max-width: 100%; }
 
 /* ===================================================
    2. BARRA DE NAVEGACIÓN ESTILO CRISTAL TRASLÚCIDO
@@ -108,8 +111,53 @@ nav a:hover, nav a.active { color: white; }
 .navbar.scrolled .btn-contacto { background: var(--primary-blue); color: white !important; }
 .navbar.scrolled .btn-contacto:hover { background: var(--secondary-orange); }
 
+/* ==========================================
+   EFECTO HOVER PARA ENLACES DEL MENÚ (NAV)
+   ========================================== */
+
+/* Estilo base para los enlaces de texto (excluyendo el botón sólido de login) */
+#navMenu a:not(.nav-link-auth) {
+    position: relative;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    padding: 8px 12px;
+    font-weight: 500;
+    transition: color 0.3s ease; /* Transición suave para el color del texto */
+}
+
+/* 1. Cambio de color del texto al pasar el cursor */
+#navMenu a:not(.nav-link-auth):hover {
+    color: #3498db; /* Cambia a un azul llamativo (puedes cambiarlo por el azul de tu logo) */
+}
+
+/* 2. Crear la línea oculta debajo del texto usando un pseudoelemento */
+#navMenu a:not(.nav-link-auth)::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px; /* Grosor de la línea */
+    bottom: 0;
+    left: 50%;
+    background-color: #3498db; /* Color de la línea (mismo azul) */
+    transition: all 0.3s ease; /* Transición para la animación de expansión */
+    transform: translateX(-50%);
+}
+
+/* 3. Animación: La línea se expande desde el centro al pasar el cursor */
+#navMenu a:not(.nav-link-auth):hover::after {
+    width: 80%; /* La línea cubrirá el 80% del ancho de la palabra */
+}
+
+/* Mantener la línea fija para el enlace que esté activo (opcional) */
+#navMenu a.active:not(.nav-link-auth)::after {
+    width: 80%;
+}
+#navMenu a.active:not(.nav-link-auth) {
+    color: #3498db;
+}
+
 /* ===================================================
-   NUEVO: BOTÓN DE NAVEGACIÓN MÓVIL (HAMBURGUESA)
+   NUEVO: BOTÓN DE NAVEGACIÓN MÓVIL (ANVORGUESA)
    =================================================== */
 .menu-toggle {
     display: none; 
@@ -135,7 +183,7 @@ nav a:hover, nav a.active { color: white; }
 .hero {
     /* CAMBIO: Quitamos la URL de Unsplash y ponemos tu imagen local */
     background: linear-gradient(135deg, rgba(15,76,129,0.95) 0%, rgba(20,40,80,0.9) 100%),
-                url('img/hero-bg.jpg') no-repeat center/cover; /* <--- AQUÍ ES EL CAMBIO */
+                url('Imagenes/hero-bg.jpg') no-repeat center/cover;
     height: 70vh;
     display: flex;
     align-items: center;
@@ -727,7 +775,8 @@ nav a:hover, nav a.active { color: white; }
     transform: translateY(-1px);
 }
 
-.navbar.scrolled .admin-nav-btn {
+.navbar.scrolled .admin-nav-btn,
+.navbar.scrolled .btn-admin-access {
     background: #eef6ff;
     color: var(--primary-blue);
 }
@@ -1407,6 +1456,10 @@ body.admin-mode .navbar {
     background: #101827;
     border-bottom: 1px solid rgba(148, 163, 184, 0.2);
     box-shadow: none;
+}
+
+body.admin-mode {
+    background: #101827;
 }
 
 body.admin-mode #navMenu,
@@ -2092,5 +2145,218 @@ body.store-mode .btn-contacto {
 
     .product-detail-info h2 {
         font-size: 27px;
+    }
+}
+
+/* Ajustes finales de estabilidad visual, roles y dashboard */
+.hero {
+    background: linear-gradient(135deg, rgba(15,76,129,0.95) 0%, rgba(20,40,80,0.9) 100%),
+                url('Imagenes/hero-bg.jpg') no-repeat center/cover !important;
+}
+
+.services-section,
+.about-section,
+.protocols-section,
+.brands-section,
+.contact-section,
+.location-hours-section,
+.warranty-section,
+.reviews-section {
+    overflow-x: clip;
+}
+
+.service-box {
+    min-height: 265px;
+    transition: transform 0.35s ease, border-color 0.35s ease, background-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.service-box .service-details {
+    height: 105px;
+    max-height: none;
+    opacity: 0;
+    overflow: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.service-box:hover .service-details,
+.service-box.reveal .service-details {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.brand-item,
+.brand-item.active-brand {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none;
+}
+
+.brand-item:hover {
+    transform: translateY(-2px);
+}
+
+.customer-auth-tabs {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.comment-row input,
+.rating-select {
+    min-width: 0;
+}
+
+.admin-data-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+    gap: 24px;
+    margin-top: 24px;
+    align-items: start;
+}
+
+.admin-table-panel {
+    background: #162133;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 8px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+}
+
+.admin-table-wrap {
+    overflow-x: auto;
+}
+
+.admin-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+}
+
+.admin-data-table th,
+.admin-data-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    text-align: left;
+    vertical-align: top;
+    color: #dbeafe;
+    font-size: 13px;
+}
+
+.admin-data-table th {
+    color: #93c5fd;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: #101827;
+}
+
+.admin-data-table strong,
+.admin-user-main strong {
+    color: white;
+}
+
+.admin-data-table small,
+.admin-user-main span {
+    display: block;
+    color: #94a3b8;
+    margin-top: 4px;
+    font-size: 12px;
+}
+
+.admin-status-pill {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #bae6fd;
+    padding: 5px 9px;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.admin-users-list {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    max-height: 520px;
+    overflow-y: auto;
+}
+
+.admin-user-row {
+    display: grid;
+    grid-template-columns: 44px 1fr 128px;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 8px;
+    background: #101827;
+}
+
+.admin-user-avatar {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #f97316;
+    color: white;
+    font-weight: 900;
+}
+
+.admin-role-select {
+    width: 100%;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #0f172a;
+    color: white;
+    padding: 10px;
+    font-weight: 800;
+}
+
+.admin-empty-state,
+.admin-empty-cell {
+    color: #94a3b8 !important;
+    text-align: center !important;
+    padding: 26px !important;
+}
+
+@media (max-width: 900px) {
+    .admin-data-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    body {
+        overflow-x: hidden;
+    }
+
+    .hero {
+        min-height: 620px;
+        height: auto;
+        padding-top: 110px;
+        padding-bottom: 72px;
+    }
+
+    .comment-row,
+    .comment-row input,
+    .rating-select {
+        width: 100%;
+    }
+
+    .service-box {
+        width: min(100%, 320px);
+    }
+
+    .admin-section {
+        padding: 96px 16px 48px;
+    }
+
+    .admin-user-row {
+        grid-template-columns: 40px 1fr;
+    }
+
+    .admin-role-select {
+        grid-column: 1 / -1;
     }
 }
